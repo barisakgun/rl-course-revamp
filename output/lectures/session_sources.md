@@ -230,7 +230,7 @@ Local decks with no page-level evidence (added or not exported when the evidence
 - **Teaching:** 49 min (range 45–65); confidence medium
 - **Requires:** 8.2 `ratios`, 6.1 `dqn_loop`
 - **Worked activity:** Reuse replay/target/critic knowledge to explain SAC objective and soft target, stochastic actor update, data flow and PPO comparison.
-- **Pacing note:** Thirty minutes for the SAC mechanism including a brief sampling-intuition explanation, reusing replay/targets/critics; ten minutes released for contingency. No full proof or coding workshop.
+- **Pacing note:** Thirty minutes for the SAC mechanism including a brief sampling-intuition explanation, reusing replay/targets/critics; ten minutes released for contingency. No full proof or coding workshop. Deterministic policy gradients, DDPG and TD3 get one 3-minute overview slide, exposure only and not assessed, plus appendix slides with paper links (visible for the PDF, not taught), as for the Week 6 DQN extensions (instructor, 2026-11-26; decision log).
 - **Segments:** SAC objective, soft target, actor update and training loop (30 min); PPO/SAC data use and objective comparison (10 min); Failure/evaluation example and consolidation (9 min)
 
 | Topic group | Role · mastery · delivery | Accepted scope | Topics |

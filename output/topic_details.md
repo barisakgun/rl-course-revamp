@@ -103,6 +103,7 @@ Sources: [accepted topic decisions](../decisions/topic_decisions.yaml), [assessm
 | [Rainbow](#rainbow) | Extension (accepted) | recognize | Preparation video / optional only |
 | [Natural policy gradient](#natural_policy_gradient) | Extension (accepted) | recognize | Preparation video / optional only |
 | [Trust-region policy optimization](#trust_region_policy_optimization) | Extension (accepted) | recognize | Preparation video / optional only |
+| [Deterministic policy gradients](#deterministic_policy_gradient) | Extension (accepted) | recognize | Preparation video / optional only |
 | [Deep deterministic policy gradient](#ddpg) | Extension (accepted) | recognize | Preparation video / optional only |
 | [Twin-delayed DDPG](#td3) | Extension (accepted) | recognize | Preparation video / optional only |
 | [Random network distillation](#random_network_distillation) | Extension (accepted) | recognize | Preparation video / optional only |
@@ -556,6 +557,7 @@ Follow the accepted LLM-background video decision in decisions/video_decisions.m
 <a id="rainbow"></a>
 <a id="natural_policy_gradient"></a>
 <a id="trust_region_policy_optimization"></a>
+<a id="deterministic_policy_gradient"></a>
 <a id="ddpg"></a>
 <a id="td3"></a>
 <a id="random_network_distillation"></a>
@@ -568,7 +570,7 @@ Follow the accepted LLM-background video decision in decisions/video_decisions.m
 
 Group `optional_extensions`. **Extension (accepted); accepted mastery: recognize.**
 
-**Topics:** Asynchronous dynamic programming (`asynchronous_dynamic_programming`); Boltzmann action selection (`softmax_exploration`); Prioritized experience replay (`prioritized_replay`); Dueling value networks (`dueling_networks`); Distributional value learning (`distributional_rl`); Rainbow (`rainbow`); Natural policy gradient (`natural_policy_gradient`); Trust-region policy optimization (`trust_region_policy_optimization`); Deep deterministic policy gradient (`ddpg`); Twin-delayed DDPG (`td3`); Random network distillation (`random_network_distillation`); Dreamer (`dreamer`); MuZero (`muzero`); Auxiliary prediction objectives (`auxiliary_prediction`); Offline-to-online learning (`offline_to_online`).
+**Topics:** Asynchronous dynamic programming (`asynchronous_dynamic_programming`); Boltzmann action selection (`softmax_exploration`); Prioritized experience replay (`prioritized_replay`); Dueling value networks (`dueling_networks`); Distributional value learning (`distributional_rl`); Rainbow (`rainbow`); Natural policy gradient (`natural_policy_gradient`); Trust-region policy optimization (`trust_region_policy_optimization`); Deterministic policy gradients (`deterministic_policy_gradient`); Deep deterministic policy gradient (`ddpg`); Twin-delayed DDPG (`td3`); Random network distillation (`random_network_distillation`); Dreamer (`dreamer`); MuZero (`muzero`); Auxiliary prediction objectives (`auxiliary_prediction`); Offline-to-online learning (`offline_to_online`).
 
 Not required or assessed. No scheduled teaching time or assigned reading in this iteration. Optional interest pointers may be selected later; practice/research status remains to be reviewed individually if included.
 

@@ -1,5 +1,15 @@
 # Decision Log
 
+## 2026-11-26 — DPG, DDPG and TD3: overview slide and appendix in 9.1
+
+- Authority: instructor ("Let's add these as appendix. We can do like we have done it for the q-learning extensions; 1 slide info + appendix for links"; placement "9.1 SAC", chosen over 8.2 when asked).
+- What changes: the `ppo_contrast` (9.1) feasibility note in `decisions/topic_decisions.yaml` adds one 3-minute overview slide on deterministic policy gradients, DDPG and TD3 (exposure only, not assessed) and appendix slides with paper links, visible for the PDF and not taught, following `deep_q_learning` D7/D17. `deterministic_policy_gradient`, previously in no group, joins `optional_extensions`, beside `ddpg` and `td3`; that group's role (extension, recognize) is unchanged, as for Rainbow after Week 6.
+- Why: direct students to the deterministic, replay-based continuous-control actor-critics that the course does not teach, as Week 6 did for the DQN extensions. 9.1 hosts it because these methods share SAC's replay, target networks and Q-critics (TD3's clipped double critics), and 9.1 has the most room.
+- Evidence: old *9 - Deep PG* slides 35–43 (DPG, DDPG, TD3, design decisions); the Week 6 precedent; `analysis/topic_matrix.md` rows for these topics: all three are explicitly covered in the old course (deck 9); DDPG also in CS285 (lecture 8) and Abbeel (lecture 5); TD3 and DPG not found in the other reference material reviewed (not evidence that they are not taught).
+- Displacement and time: about 3 minutes from 9.1's ten-minute contingency; the 49-minute allocation and segments are unchanged, and the slide target stays well within the 63-minute delivery allowance. Appendix slides carry no minutes, reading or assessment.
+- Prerequisites: replay, target networks and Q-critics (6.1) and the policy-gradient estimator (7.x) precede 9.1. Old slides 35–43 are not moved into Week 8.
+- Regenerated `analysis/phase3_plan.md`, `analysis/time_budget.md`, `output/lecture_plan.md`, `output/topic_details.md`, `output/audits/curriculum_consistency.md` and the session source index; both audits pass.
+
 ## 2026-11-26 — A3 discount convention; Week 7 paper checks (`policy_gradients` D34–D35)
 
 - Authority: instructor ("For A3, we can have it as a 'test both' but mainly go with dropping it"; Kohl and Stone "good enough for teaching purposes"; CMA-ES instead of Szita and Lőrincz and Salimans et al.; "Videos play no issues"), recorded as [policy_gradients D34–D35](lectures/policy_gradients.md).

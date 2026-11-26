@@ -370,7 +370,7 @@ Group: `optional_extensions`.
 
 Accepted scope: Not required or assessed. No scheduled teaching time or assigned reading in this iteration. Optional interest pointers may be selected later; practice/research status remains to be reviewed individually if included.
 
-Topic IDs: `asynchronous_dynamic_programming`, `softmax_exploration`, `prioritized_replay`, `dueling_networks`, `distributional_rl`, `rainbow`, `natural_policy_gradient`, `trust_region_policy_optimization`, `ddpg`, `td3`, `random_network_distillation`, `dreamer`, `muzero`, `auxiliary_prediction`, `offline_to_online`.
+Topic IDs: `asynchronous_dynamic_programming`, `softmax_exploration`, `prioritized_replay`, `dueling_networks`, `distributional_rl`, `rainbow`, `natural_policy_gradient`, `trust_region_policy_optimization`, `deterministic_policy_gradient`, `ddpg`, `td3`, `random_network_distillation`, `dreamer`, `muzero`, `auxiliary_prediction`, `offline_to_online`.
 
 Assessment path to review later: none.
 

@@ -450,6 +450,7 @@ scope_decisions:
   - rainbow
   - natural_policy_gradient
   - trust_region_policy_optimization
+  - deterministic_policy_gradient
   - ddpg
   - td3
   - random_network_distillation
@@ -1031,7 +1032,10 @@ lecture_plan:
   worked_activity: Reuse replay/target/critic knowledge to explain SAC objective and soft target, stochastic actor
     update, data flow and PPO comparison.
   feasibility_note: Thirty minutes for the SAC mechanism including a brief sampling-intuition explanation, reusing
-    replay/targets/critics; ten minutes released for contingency. No full proof or coding workshop.
+    replay/targets/critics; ten minutes released for contingency. No full proof or coding workshop. Deterministic
+    policy gradients, DDPG and TD3 get one 3-minute overview slide, exposure only and not assessed, plus appendix
+    slides with paper links (visible for the PDF, not taught), as for the Week 6 DQN extensions (instructor,
+    2026-11-26; decision log).
   confidence: medium
   segments:
   - label: SAC objective, soft target, actor update and training loop

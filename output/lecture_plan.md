@@ -239,7 +239,7 @@ Teaching 1450.5 + additional administration 19 = 1469.5 of 1,527 usable minutes;
 
 **Worked activity:** Reuse replay/target/critic knowledge to explain SAC objective and soft target, stochastic actor update, data flow and PPO comparison.
 
-**Pacing:** Thirty minutes for the SAC mechanism including a brief sampling-intuition explanation, reusing replay/targets/critics; ten minutes released for contingency. No full proof or coding workshop. Confidence: medium.
+**Pacing:** Thirty minutes for the SAC mechanism including a brief sampling-intuition explanation, reusing replay/targets/critics; ten minutes released for contingency. No full proof or coding workshop. Deterministic policy gradients, DDPG and TD3 get one 3-minute overview slide, exposure only and not assessed, plus appendix slides with paper links (visible for the PDF, not taught), as for the Week 6 DQN extensions (instructor, 2026-11-26; decision log). Confidence: medium.
 
 | Exclusive teaching segment | Minutes |
 | --- | --- |
