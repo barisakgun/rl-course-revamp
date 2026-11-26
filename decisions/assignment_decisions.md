@@ -159,7 +159,8 @@ assignments:
     implementation, broad tuning sweep or extra algorithm comparison.
   starter: Supplied small policy/value networks, rollout API, optimizer and diagnostic plots. Students own the estimator,
     baseline loss and their integration; reference tests catch sign, discount, terminal and accidental-baseline-gradient
-    errors. Supply the PPO implementation, dependency environment, instrumented diagnostics and fixed configurations;
+    errors. Discount convention (instructor, 2026-11-26) — the main path drops the outer γ^t and uses Σ_t G_t ∇ln
+    π(A_t ∣ S_t, θ), as most code does; the reference tests check both forms, with and without γ^t. Supply the PPO implementation, dependency environment, instrumented diagnostics and fixed configurations;
     students do not install an arbitrary library or instrument it themselves. Provide reference traces if short
     runs are inconclusive.
   exam_bridge: 'Midterm 2: modify a return/baseline/ratio in a small example and predict the consequence. Students

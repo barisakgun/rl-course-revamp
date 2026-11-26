@@ -2,7 +2,7 @@
 
 # Text view: policy_gradients_claude.pptx
 
-SHA-256 `9a1b7874292ec2e5727182092e48ddee433c13fe929c4709628ba297bf1dba2d`
+SHA-256 `d7efc1a2be6e24edc30273a6ddb12189b9ae490f519273b3f19f88e49fb832f8`
 
 ## 1. P00 — COMP438/538 Reinforcement Learning
 
@@ -165,11 +165,11 @@ SHA-256 `9a1b7874292ec2e5727182092e48ddee433c13fe929c4709628ba297bf1dba2d`
 
 **Notes:**
 
-> H01. Take negative time as the return for a completed trial under a common protocol. A parameter vector specifies the controller throughout that trial. A noisy trial supplies one estimate of J(θ), the expected trial return. Click the videos to play them. Old P27 attributes the gait study to Kohl and Stone (2004): VERIFY the original attribution and details (D4). Avoid numerical performance claims.
+> H01. Take negative time as the return for a completed trial under a common protocol. A parameter vector specifies the controller throughout that trial. A noisy trial supplies one estimate of J(θ), the expected trial return. Click the videos to play them. The gait study is Kohl and Stone (2004), as credited on old P27 (accepted for teaching, D35). Avoid numerical performance claims.
 >
 > Equation sources (LaTeX): J(\boldsymbol{\theta})
 >
-> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 12.5 min). Sources: old P27 (both gait videos), P28 (gait-parameter picture), Kohl and Stone, ICRA 2004, as credited on old P27 (verify, D4)
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 12.5 min). Sources: old P27 (both gait videos), P28 (gait-parameter picture), Kohl and Stone, ICRA 2004, as credited on old P27 (D35)
 
 ## 8. I08 — Why Stochastic Policy?  
 
@@ -372,7 +372,7 @@ SHA-256 `9a1b7874292ec2e5727182092e48ddee433c13fe929c4709628ba297bf1dba2d`
 
 **Notes:**
 
-> I17. It is the distribution over candidate controller parameters that moved. The Gaussian on the pendulum slide is different: a distribution over torques for one controller in one state. VERIFY if discussing Szita and Lőrincz's Tetris result or later evolution strategies (Salimans et al.) (D4); neither claim is needed live.
+> I17. It is the distribution over candidate controller parameters that moved. The Gaussian on the pendulum slide is different: a distribution over torques for one controller in one state. For further reading, point students to CMA-ES (covariance matrix adaptation evolution strategy), which also adapts the shape of the sampling distribution; Hansen, "The CMA Evolution Strategy: A Tutorial", arXiv:1604.00772 (D35).
 >
 > Target: 3 min (estimate, 2026-11-26; session 7.1, running total 30.5 min). Sources: old P17–20 (population drawing is new), policy_gradients D9
 

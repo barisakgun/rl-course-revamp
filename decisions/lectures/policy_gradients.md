@@ -11,15 +11,16 @@ baselines and critic motivation). Accepted teaching allocations, scope and maste
 `decisions/topic_decisions.yaml`.
 
 **Status: DONE** (accepted by the instructor, 2026-11-26, D33). A later substantive change reopens the status.
-- **Deck:** `course/lectures/week07/policy_gradients_claude.pptx`, SHA-256 `9a1b7874292e…`, 56 slides, 50 visible.
+- **Deck:** `course/lectures/week07/policy_gradients_claude.pptx`, SHA-256 `d7efc1a2be6e…` (notes updated by D35; accepted as `9a1b7874292e…`), 56 slides, 50 visible.
   - Hidden: I09–I11 (aliased gridworld, replaced by the corridor), D07b, B00 (divider), ADM (project checkpoint, 5 separate
     minutes).
   - **Session 7.1** = slides 1–31, targets 62.5 min; **7.2** = slides 32–55, targets 62 min (D30, D32). Allocations 59 and 54 + 5.
   - Slide 37 (brainstorm) stays visible with a 0-minute target; the instructor decides in class.
 - **Text view:** `output/lectures/week07/policy_gradients_claude.md`; preview `output/lectures/week07/policy_gradients_claude_preview.png`
   (PowerPoint render of all 50 visible slides, 2026-11-26).
-- **Open outside the deck:** D4's checks of the historical attributions (Kohl and Stone; Szita and Lőrincz; Salimans et al.;
-  Williams); the γ^t convention for A3 and Midterm 2; click reveals and videos were not played in slideshow mode.
+- **Open outside the deck:** D4's check of the Williams (1992) attribution and the REINFORCE acronym (I27, D07b notes); the
+  γ^t convention for Midterm 2 (decided when the exam is created, D34); click reveals were not played in slideshow mode (the
+  videos play, D35).
 This is the deck's only current status record; other files point here.
 
 ## Accepted (instructor, 2026-11-21, after the initial suggestions, before the cross-review)
@@ -125,8 +126,17 @@ The instructor answered Claude's early choices E6, E8, E12 and the paper-check n
 - **D33. Deck accepted as done** (instructor, 2026-11-26: "commit everything and close this week"). SHA-256 `9a1b7874292ec2e5727182092e48ddee433c13fe929c4709628ba297bf1dba2d`.
 - **D31. Batch REINFORCE on slide 39.** Sum the weighted scores over the steps of each episode, then average those episode sums across the batch before updating the policy (R12).
 
+## Accepted (instructor, 2026-11-26, after acceptance)
+
+- **D34. γ^t convention outside the deck.** A3: the main path drops the outer γ^t (Σ_t G_t ∇ln π, as most code does), and the
+  reference tests check both forms. Recorded in the A3 entry of `decisions/assignment_decisions.md`. Midterm 2: decided when the
+  exam is created.
+- **D35. D4 checks, in part.** Kohl and Stone (2004) is good enough for teaching (H01's verify note removed). Szita and Lőrincz
+  and Salimans et al. are not discussed; the instructor points students to CMA-ES instead (I17's note). The videos play in
+  slideshow mode. Notes-only change; deck SHA-256 after it `d7efc1a2be6e24edc30273a6ddb12189b9ae490f519273b3f19f88e49fb832f8` (status above).
+
 ## Open
 
-D4's reminder was given with the first render (2026-11-23); the instructor's checks are pending.
-
-Outside the deck: the A3 and Midterm 2 convention for γ^t. The Baxter et al. source check is complete (shared review R07–R08).
+D4: the Williams (1992) attribution and the REINFORCE acronym (notes of I27 and D07b) are not checked; Sutton et al. (2000)
+appears in no note. Midterm 2's γ^t form (D34). Click reveals not played in slideshow mode. The Baxter et al. source check is
+complete (shared review R07–R08).

@@ -1,5 +1,12 @@
 # Decision Log
 
+## 2026-11-26 — A3 discount convention; Week 7 paper checks (`policy_gradients` D34–D35)
+
+- Authority: instructor ("For A3, we can have it as a 'test both' but mainly go with dropping it"; Kohl and Stone "good enough for teaching purposes"; CMA-ES instead of Szita and Lőrincz and Salimans et al.; "Videos play no issues"), recorded as [policy_gradients D34–D35](lectures/policy_gradients.md).
+- What changes: the A3 starter in `decisions/assignment_decisions.md` now fixes the estimator form (outer γ^t dropped on the main path; reference tests check both forms). `output/assignments.md` regenerated. Deck speaker notes only on H01 and I17 (deck SHA-256 now `d7efc1a2be6e24edc30273a6ddb12189b9ae490f519273b3f19f88e49fb832f8`; backup in `output/deck_backups/`); no slide text, scope, mastery or time change.
+- Why: the deck teaches the exact discounted estimator and explains that code usually drops γ^t (D1, D8); the assignment follows common practice while the tests keep both forms visible.
+- Displacement, prerequisites, time budget: none. A3 workload unchanged (one extra test case in the supplied tests). Midterm 2's form is left to exam design.
+
 ## 2026-11-26 — Week 7 deck (`policy_gradients`) done
 
 - Authority: instructor ("commit everything and close this week"), recorded as [policy_gradients D33](lectures/policy_gradients.md). Accepted deck SHA-256 `9a1b7874292ec2e5727182092e48ddee433c13fe929c4709628ba297bf1dba2d`, 56 slides (50 visible). Session break after slide 31 (D32); targets 62.5 and 62 minutes within the delivery allowance, allocations unchanged. No scope, mastery or assessment change beyond the 2026-11-26 entries.

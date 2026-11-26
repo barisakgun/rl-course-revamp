@@ -30,7 +30,7 @@ Conventions: one entry per idea, with who proposed it and when, the motivation, 
 - **What not to claim.** Dropping only the outer factor does not give the undiscounted gradient. The result need not be the gradient of any function, and Nota and Thomas give a counterexample that approaches a globally pessimal policy. Teach it as a common approximation, not as harmless.
 - **Worked numbers (two-step fork).** Start: right → upper, left → lower, either pays 2. Upper: right 4, left 2, then the end. Lower: right 2, left 0, then the end. γ = ½; one preference θ for right (left 0), shared by all states; at θ = 0 both actions have probability ½ and scores ±½. Mean over the four episodes: **0.5** (discounted gradient, with γ^t), **0.75** (γ^t dropped), **1.0** (undiscounted gradient). On the single episode right–left the same three give 1, 0.5 and 1. Recompute: `scripts/check_policy_gradients_claude.py` §9 (means).
 - **Sources:** Schulman et al., GAE (arXiv 1506.02438; §2 sets the undiscounted problem, §4 has the phrase "variance reduction parameter"; read 2026-11-23 through a fetch tool); Nota and Thomas, "Is the Policy Gradient a Gradient?" (arXiv 1906.07073 v3, 2026-10-16; abstract only); Sutton and Barto §13.3, box on p. 328 (has γ^t) and Exercise 13.2.
-- **Open:** which form A3 and Midterm 2 use (not decided).
+- **Assessment form (instructor, 2026-11-26):** A3's main path drops the outer γ^t; its reference tests check both forms (`decisions/assignment_decisions.md`, A3). Midterm 2's form is decided when the exam is created.
 - **Status:** adopted in the Week 7 deck, Fall 2026; kept here for reuse.
 
 ## Tooling
