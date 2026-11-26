@@ -179,6 +179,11 @@ def text_math(p, latex, size, color=INK, bold=False):
                 r.font.italic = False
                 if baseline:
                     r.font._rPr.set('baseline', str(baseline))
+            elif it[0] == 'bi':                              # \boldsymbol: bold italic Greek vector
+                r = _run(p, it[1], sz, color, True, 'Cambria Math')
+                r.font.italic = True
+                if baseline:
+                    r.font._rPr.set('baseline', str(baseline))
             elif it[0] == 'acc':                             # \hat{v}: base letters, then the combining accent
                 emit(it[2], baseline, sz)
                 emit([('t', it[1], True)], baseline, sz)

@@ -235,3 +235,139 @@ AIBO videos were not played in slideshow mode.
 
 **2026-11-23, K47 resolved** (instructor): D03 reads "Suppose the weight on this score is positive. Which way does the mean
 move at this state?" Only D03 changed; deck now SHA-256 `fea8b056def5…`. The γ^t explanation is in `analysis/ideas_backlog.md`.
+
+## Redesign, round 1 (Claude) · 2026-11-24
+
+The instructor's review of the first render: minimal motivation; poor ordering and flow; unclear slides (undefined
+"upper"/"lower"); no discussion of the objective except on the AIBO slide. Retrospective for the workflow: both AIs' reviews
+checked correctness, sources and minutes, and neither asked whether a student could follow the sequence.
+
+**Applied to the saved deck** (now SHA-256 `89d0cd458237…`; the instructor's 53 slides are all present):
+- new order and slides E1–E8 (D19); D06 moved to the end of the block and shown; D-slides that they replace stay hidden;
+- every equation checked against the notation guide. Rewritten on the ported slides: π_θ(s, a) → π(a ∣ s, **θ**), V, Q → v^π,
+  q^π, f → **x**, R → ℛ, 𝔼[V_0] → 𝔼[G_0], θ bold italic; 18 remaining "log" → ln, hidden slides included;
+- titles "Score Function"; I22's names reordered;
+- content fixes on instructor slides: I21's "state distribution depends weakly on θ" → "the start-state distribution does not
+  depend on θ"; I23's "=" → "∝" and the proof pointer (D12); I27's update gains γ^t, as in the book box on the same slide;
+  I25 gains D03's question; typos on I05 and I20. I21's callout was moved off the longer equations.
+
+| ID · type | Slide | Item | Status |
+| --- | --- | --- | --- |
+| K49 · notation | E5a | τ is an episode's states and actions there; the guide's τ lists rewards too. Needs approval to change the guide. | open (instructor) |
+| K50 · notation | E1–E3b | p for the probability of up is defined on E1 only; it is not in the guide. | open (instructor) |
+| K51 · maintenance | 7.2 (hidden B-slides) | They still use Start/Upper/Lower, right/left and γ = ½, so they do not match the new example. | open |
+| K52 · maintenance | 7.1 | Minutes, motivation and the objective's treatment have not been redesigned beyond the example. | open |
+
+**2026-11-24, round 2 (D25).** K49 resolved (guide's τ row updated; E5a says trajectory and only its likelihood; G_0(τ) moved
+to E5b) and K50 resolved (p is local, no guide entry). E6b's full-return column shows the arithmetic. The instructor's
+footnote edit on E5a is kept, with "an episode (trajectory)" shortened to "a trajectory". Deck SHA-256 `e64c2a50f9c4…`.
+
+**2026-11-25 (D26).** E5a and E5b use ℳ with the rewards in τ again, with a one-line reminder of ℳ on E5a and G_0(τ) = Σ_t γ^t
+r_(t+1) on E5b; their notes and the guide's τ row and O5 follow. Deck SHA-256 `310e852c35f4…`.
+
+## Redesign, round 3 (Claude) · 2026-11-25
+
+Reviewed the instructor's rearranged deck (43bdf15b8378). Errors found and fixed on request (D27): γ^t inside Σ_s Σ_a on the
+theorem slide, which also claimed all three objectives; ∝ on D06, false in general (two-parameter version of the example at
+γ = ½: true (0.25, 0.25), shortened (0.25, 0.5)); the wrong deck named in S03's footnote; the proof pointer only on a hidden
+slide. Also: γ in E6a's term, γ = 1 stated on E1, E5c and E8, no 𝔼 on E6b. Notes rewritten on slides 1–43 (19 slides had none)
+and corrected on 44–56. Minutes in the 7.1 notes are marked not set.
+
+| ID · type | Slide | Item | Status |
+| --- | --- | --- | --- |
+| K53 · maintenance | 15, 21, 31, 32, 34, 36, 42, 43 | PowerPoint was blocked (−1712, −9074, also on the untouched deck), so the layout was not seen and equation fallbacks are stale. Structure checked against the last PowerPoint-saved file: only these slides and the notes differ. | open |
+| K54 · optional | I25 | The answer added on 2026-11-24 has no click reveal. | open |
+
+Deck SHA-256 `a83cc4ec5af9…`.
+
+**2026-11-25, K53 resolved.** PowerPoint worked again: all 41 visible slides render, the eight changed slides were inspected, and
+slide 21's question moved down 0.3 in (the equation touched it). Equation fallbacks refreshed. The instructor removed D07a. Deck
+SHA-256 `d86b3c365f70…`.
+
+## Redesign, round 4 (Claude) · 2026-11-25
+
+7.2 revised as approved (D28); K51 resolved and K54 withdrawn (the instructor had animated I25's answer). Numbers:
+`check_policy_gradients_claude.py` §11. 7.2's B-notes corrected; E8's notes carry the law-of-effect line.
+
+| ID · type | Slide | Item | Status |
+| --- | --- | --- | --- |
+| K55 · maintenance | C02b–C10 | PowerPoint was blocked again (also on the untouched deck). Layout checked in LibreOffice only, which does not show equations; equation fallbacks not refreshed. | open |
+| K56 · timing | 7.1 and 7.2 | Estimates only: 7.1 about 110 minutes before trims (84 after the instructor's list); 7.2 47 + 5. Decision waits for the finished deck. | open (instructor) |
+
+Deck SHA-256 `da2dd18d2e27…`.
+
+**2026-11-25, K55 resolved.** All 51 visible slides render in PowerPoint; the ten new 7.2 slides were inspected, no layout change
+needed; equation fallbacks refreshed. Deck SHA-256 `51b8d41f74e0…`. Click reveals not played.
+
+**2026-11-25, 7.2 up to slide 52 (instructor's edits reviewed).** C04: the instructor's gradient line rewritten in course notation
+(ln, q^π, γ^t, sum over t), split into two parts of which the second is zero; B06: environment label, and one question with a
+revealed answer about steps versus episodes (it was about budgets, not convergence); notes on I23, C04 and B06 follow. Deck
+SHA-256 `a7e57f4164e0…`.
+
+## Timing proposal (Claude) · 2026-11-26
+
+Estimates per slide are in each slide's notes ("Target: … (estimate)"), including the instructor's trims (I09–I11 hidden; −1 min on
+I17, I21, E6a, D05b; E5a–E5c in 8; brainstorm I26 dropped; about 10 min saved by doing calculations at the board). Suggested
+break after E5c (slide 31), where the trajectory derivation is checked: first session 62.5 min (allowance 63), second 70 min
+(allowance 63, class 70) before the 5 administrative minutes. Options to fit the second session: shorter calculations on
+C05 and C09, or opening Week 8 with C09a–C10 (13 min), which would load 8.1. The instructor decides when the deck is final.
+
+| ID · type | Slide | Item | Status |
+| --- | --- | --- | --- |
+| K57 · error | B02a | The added "target location" is not one of the published controller's inputs: it used position, velocity and the displacement to the target (p. 369). As part of the MDP state it is fine. | open (instructor) |
+| K58 · maintenance | C07 | Title typo "whhat" fixed. | resolved |
+
+B06's notes gained the step-size point. Deck SHA-256 `8093d4854a76…` (not render-checked: notes and a title word only).
+
+**2026-11-26.** Instructor's further trims to the second session (C04 6→4, C05 6→4, C07 5→4, C09 + C10 11→8) bring it to 62 min;
+the first stays 62.5. K57 resolved by the instructor ("relative target position"). Deck SHA-256 `7632a954e1da…`; notes only.
+
+## ChatGPT review of the revised 7.1 and 7.2 · 2026-11-26
+
+Reviewed the saved PPTX, SHA-256 `7632a954e1da…`, against D19–D29 and the accepted session entries. The pendulum gives students a reason to parameterize a policy. The fork then gives them an exact gradient to predict, a sampled update that can point the wrong way, and a way to test both a baseline and a critic. Keep this sequence and the final critic calculation.
+
+| ID · status | Slides | Finding and suggested edit |
+| --- | --- | --- |
+| R10 · correctness · open | 16, 18 (I16, I18) | Slide 18 says the gradients across problem settings are identical up to a constant. A parameter controlling a one-time start reward can affect the start-state gradient while having zero effect on long-run average reward. Replace the last bullet with “The objective determines how we weight states and rewards. We derive the gradient of the expected return from Start.” Slide 35 already gives that theorem. |
+| R11 · correctness · open | 35 (I23) | The theorem equation is correct. The interpretation underneath says the gradient is inversely proportional to action probability and favors the highest-return actions most. The numerator ∇π also depends on the policy parameters, and the expectation includes action frequency. In the deck's own fork the score of up is 1 − p, not 1/p. Replace those two bullets with “Each visited action contributes its policy score weighted by its expected return. Average these contributions over trajectories from the current policy.” |
+| R12 · implementation · open | 38–41 (I27, I28, D07b, E8) | Slide 39 offers a sum or mean over steps within each episode. At the fork's fixed length, dividing by two just rescales the update. With variable lengths, dividing each episode by its own length changes its relative weight and can change the expected direction. The corridor on slide 52 already supplies that setting. Use “Keep the policy fixed while collecting the batch. Sum the weighted scores within each episode, average those sums across independent episodes, then update once.” The variance reduction comes from averaging independent estimates. The general batching rule is currently in the hidden slide's notes. |
+| R13 · teaching consistency · open | 4, 6 versus 50–54 | The opening says that learning a policy and a value function constitutes actor–critic. Students will then classify slide 50's REINFORCE with a learned Monte Carlo baseline as actor–critic before slide 53 distinguishes the two. Introduce the critic by its role, e.g. “The critic evaluates the actor's choice using the reward and the value of the successor state.” Slide 4 also defines π as a point probability immediately after motivating continuous torque. Label that formula “Discrete actions” and refer to the Gaussian density in the notes. |
+| R14 · derivation · open | 32–33 (E6a, D05b) | Slide 32 prints (R₁ + γR₂) times the second score. After the R₁ term cancels in expectation, the remaining weight is γR₂ = γG₁. Show this result in the answer. It makes slide 33's outer discount follow directly from the worked step, especially when slide 32 opens a new class. |
+| R15 · wording · open | 49, 52 (C07, B06) | On 49, “Both rewards on the way are positive” is ambiguous because down–down ends with 0. Use “Both actions from Start earn +2 immediately. Down has advantage −1.” On 52, ask students to compare the curves *through* episode 400. The height at episode 400 gives that episode's mean length. Summing mean lengths through 400 gives the cumulative interaction budget. The notes already explain this. |
+
+**Timing and session break (K56, instructor decision still open).** The visible slide targets sum to **62.5 min** through slide 31 and **62 min** from slide 32 onward. Ending 7.1 on the independently checked gradient of +1 gives it a natural stopping point. It does move reward-to-go, the theorem and the REINFORCE update into 7.2. If this break is adopted, record the revised handoff against the accepted plan, which puts the reward-to-go derivation in 7.1. The plan also reserves **5 administrative minutes** in 7.2 for the project checkpoint. Keeping those brings 7.2 to **67 min**, four above the 63-minute delivery allowance and three below the bell. The timing decision is whether to move the checkpoint, recover four teaching minutes, or explicitly accept the shorter buffer. To recover teaching time, first consolidate the repeated algorithm box on slides 38–39 and work one trajectory of slide 48's baseline table live, revealing the remaining cases for comparison. Preserve the critic reversal on 55.
+
+**Slide order and presenter notes.** The saved deck contains **56 slides, 50 visible**. Slides 9–11, 40, 43 and 56 are hidden. Slide 37 is still visible with a zero-minute target and a note instructing students to design the algorithm. Hide it if the intended trim stands. Slide 8's note still sends the instructor to three hidden slides for the second reason to randomize; the visible corridor on 12 demonstrates it directly. The decision-file header counts 51 visible, and slide 56's notes still refer to 58 teaching minutes.
+
+**Numerical and source checks.** Enumerating the four equiprobable trajectories at θ = 0 reproduced the mean gradient of 1 and all five population variances on slide 48 (9, 6, 1.5, 0.25, 26). The discount comparison gives 0.50, 0.75 and 1.00. With the inaccurate successor values on 55 the expected first contribution is −0.75, the second is +0.50, and the total is −0.25 versus the true +1. Slides 44–45 now match the checked puck source (R07–R08), including the relative target coordinates, four discrete commands, and 96-run mean. The existing D4 historical attribution checks remain pending.
+
+**Visual verification.** Checked the saved slide and note content and compared it with the previous PowerPoint export. A fresh PowerPoint render was unavailable for this revision. Layout of the latest edits, click order and video playback remain unverified.
+
+### Instructor response and ChatGPT follow-up · 2026-11-26
+
+- **K56, time budget closed (D30).** Teaching targets are 62.5 and 62 minutes. The five project minutes are counted separately. Slide 48's one-trajectory calculation is a live fallback.
+- **R10, instructor agreed with the explanation. Slide wording proposed for the next render.** For the continuing objectives on 16, if the chain starts in stationarity and the value uses a fixed discount γ < 1, every step has expected reward J_ar. Thus J_av = J_ar/(1 − γ) and their gradients differ by that constant. Starting from a fixed state can change the relative weights of states. For example, start in A and draw every subsequent state uniformly from A and B. At γ = ½, the expected discounted visit counts are (1.5, 0.5), while the stationary frequencies are (0.5, 0.5). If each state has its own parameter giving the probability of earning +1 there (otherwise 0), these are the two gradient vectors. Suggested slide text: “The same policy-gradient theorem applies across settings. The objective determines the state weighting and the action value.” [Sutton et al., Theorem 1 and the definitions preceding it](https://proceedings.neurips.cc/paper_files/paper/1999/file/464d828b85b0bed98e80ade0a5c43b0f-Paper.pdf)
+- **R11, refined after instructor clarification; wording proposed.** Keep the intuition about the sampled action. In the fork, with p = π(up), the two scalar scores are 1 − p and −p. For either sampled action, the score magnitude is exactly one minus that action's probability. More generally, for softmax probabilities the partial derivative of log probability with respect to the selected action's own logit is 1 − π(a|s). A gradient with respect to arbitrary policy parameters also depends on how those parameters change the logits. Suggested slide text: “In our fork, a more probable action produces a smaller score in magnitude when sampled.”
+- **R12, correction agreed (D31); PPTX edit pending.** Slide 39 should average episode sums across the batch.
+
+### Claude: applied · 2026-11-26
+
+R10–R15 checked against the deck and the book and applied on the instructor's instruction ("apply if all looks fine"); R12 as D31.
+Slide 4: the critic is introduced by its role and π is noted as a density for continuous actions; slide 6: "Use it to judge each
+action" under actor–critic; slide 18: R10 wording; slide 32: the remaining weight γR₂ = γG₁; slide 35: R11's fork line, and the
+instructor's 𝔼[G_t ∣ …] = q box moved beside the first line (the added line had pushed the equations into it); slide 39: R12;
+slides 49 and 52: R15. Notes on slides 4, 8, 18, 32, 35, 39, 52 and 56 updated (slide 8 no longer points to hidden slides;
+slide 56 says 62 teaching minutes). The brainstorm (37) stays visible; the instructor decides in class. Changed slides checked in
+PowerPoint, fallbacks refreshed. The session-break handoff against the accepted plan (reward-to-go moving into 7.2) is not yet
+recorded. Deck SHA-256 `d8eaceab8e27…`.
+
+## Done · 2026-11-26
+
+Accepted by the instructor (D33). Deck SHA-256 `9a1b7874292e…`; all 50 visible slides rendered in PowerPoint for the preview.
+
+**Retrospective (Claude).** The first render passed every numeric and source check but failed the instructor's teaching review:
+little motivation, abrupt order, an example that was never introduced, and almost no discussion of the objective. Both AIs had
+reviewed correctness, sources and minutes, not whether a student could follow the sequence. What worked in the redesign: keeping
+last semester's explanatory slides and building on them, one small example introduced once and reused after each idea (with
+γ = 1 for the numbers and γ kept in the formulas), every derivation step on the slide, and the instructor setting the timing
+from a per-slide estimate.

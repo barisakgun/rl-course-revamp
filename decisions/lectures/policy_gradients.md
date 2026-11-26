@@ -10,13 +10,17 @@ inputs:
 baselines and critic motivation). Accepted teaching allocations, scope and mastery live in
 `decisions/topic_decisions.yaml`.
 
-**Status: first render done (2026-11-23); next is step 6, instructor edits and AI checks.** Deck
-`course/lectures/week07/policy_gradients_claude.pptx`, SHA-256 `fea8b056def5…`, 34 slides: 7.1 = slides 1–21 (targets 63),
-7.2 = slides 22–34 (targets 58; ADM carries the separate 5 administrative minutes). Text view:
-`output/lectures/week07/policy_gradients_claude.md`. Frozen first-render inputs: the shared
-[content](../../course/lectures/week07/policy_gradients_content.md), `policy_gradients_claude.yaml` (7.1) and
-`policy_gradients_baseline_claude.yaml` (7.2). Equation fallback pictures refreshed and all slides
-rendered in PowerPoint (shared review K48); slideshow playback not checked. This is the deck's only current status record; other files point here.
+**Status: DONE** (accepted by the instructor, 2026-11-26, D33). A later substantive change reopens the status.
+- **Deck:** `course/lectures/week07/policy_gradients_claude.pptx`, SHA-256 `9a1b7874292e…`, 56 slides, 50 visible.
+  - Hidden: I09–I11 (aliased gridworld, replaced by the corridor), D07b, B00 (divider), ADM (project checkpoint, 5 separate
+    minutes).
+  - **Session 7.1** = slides 1–31, targets 62.5 min; **7.2** = slides 32–55, targets 62 min (D30, D32). Allocations 59 and 54 + 5.
+  - Slide 37 (brainstorm) stays visible with a 0-minute target; the instructor decides in class.
+- **Text view:** `output/lectures/week07/policy_gradients_claude.md`; preview `output/lectures/week07/policy_gradients_claude_preview.png`
+  (PowerPoint render of all 50 visible slides, 2026-11-26).
+- **Open outside the deck:** D4's checks of the historical attributions (Kohl and Stone; Szita and Lőrincz; Salimans et al.;
+  Williams); the γ^t convention for A3 and Midterm 2; click reveals and videos were not played in slideshow mode.
+This is the deck's only current status record; other files point here.
 
 ## Accepted (instructor, 2026-11-21, after the initial suggestions, before the cross-review)
 
@@ -85,6 +89,41 @@ The instructor answered Claude's early choices E6, E8, E12 and the paper-check n
 - **D18. D03 wording; the γ^t explanation is kept outside the slides** (instructor, 2026-11-23, after the first render).
   D03 reads "Suppose the weight on this score is positive" (K47). The explanation of dropping γ^t is recorded in
   `analysis/ideas_backlog.md` for later offerings.
+
+## Accepted (instructor, 2026-11-24, redesign)
+
+- **D19. Order of the example.** A small example (Start, High, Low; actions up and down; γ = 1 first) is introduced after
+  finite differences and used after each idea: objective, one decision, score, episode probability, reward-to-go, theorem,
+  REINFORCE, then the discount (D06) last. Slides E1–E8 (`policy_gradients_example_claude.yaml`, not maintained) replace
+  D01, D02a–b, D04a–b, D05a–b and D08, which were removed by the instructor (2026-11-25; also D07a; D05b is kept as a visible slide).
+- **D20. ln, not log, in policy-gradient material.** Supersedes D3's log.
+- **D21. "Score" or "score function"** in titles and text; the other names stay on slide I22, after it.
+- **D22. θ as a vector is bold italic** on slides: bold from the notation guide, italic because the guide left the slant open
+  and the instructor asked for italic in that case. A single scalar parameter stays italic.
+- **D23 (superseded by D26). 𝒯 and ℛ instead of ℳ** in the episode-probability equation; ℛ is in the return, not in the product.
+- **D25. τ is a trajectory**, not necessarily a complete episode (its "no rewards" is superseded by D26). p for
+  the probability of up is local to the example and stays out of the guide. E6b shows the full-return arithmetic.
+- **D26. τ keeps the rewards, with ℳ** (instructor, 2026-11-25): Pr{τ ∣ **θ**} uses ℳ(s, a, r, s′) and G_0(τ) the rewards in τ.
+  Supersedes D23 and the reward-free part of D25. Guide updated.
+- **D27. The discount** (instructor, 2026-11-25: students may be confused when γ disappears): formulas keep γ throughout; the
+  numbers use γ = 1 and say so; the last slide of the example uses γ = ½. The theorem slide is the start-state form,
+  𝔼[Σ_t γ^t q^π ∇ln π], with the book's proof pointer; D06 writes ≈, not ∝. E6b shows its column expressions without 𝔼.
+- **D28. 7.2 revised on the same example** (instructor, 2026-11-25): γ = 1, Start/High/Low. B01 (repeats E8) and the other
+  first-render B-slides are replaced by C02b–C10; B02a and B06 stay, B06 after the learned baseline. Last year's 44, 46, 48 and 51
+  supply steps, the book box, the critic and the TD-error derivation. Estimated 47 minutes plus 5 administrative.
+- **D29. 7.1 trims so far** (instructor, 2026-11-25): I09–I11 hidden; the final timing decision waits until the deck is
+  finished, and some of 7.1 may move to 7.2.
+- **D24. Instructor-added slides are kept.** They may be fixed, with alternatives made for review where needed.
+
+## Accepted (instructor, 2026-11-26, revised deck review)
+
+- **D30. Week 7 timing and slide 48 fallback.** Count the five project minutes separately from teaching. The 62.5 and 62 teaching minutes fit. If time runs short on slide 48, work one trajectory through the baseline table and reveal the other cases for comparison.
+- **D32. Session break after slide 31** (instructor, 2026-11-26). 7.1 ends when the trajectory gradient has been checked on the
+  four episodes (E5c, slide 31). 7.2 opens with reward-to-go (E6a) and continues through the theorem, REINFORCE, the sampled
+  update and the discount before the baseline material. Slide targets 62.5 and 62 minutes; the five project minutes are separate
+  (D30). Recorded in `decisions/topic_decisions.yaml` and the decision log.
+- **D33. Deck accepted as done** (instructor, 2026-11-26: "commit everything and close this week"). SHA-256 `9a1b7874292ec2e5727182092e48ddee433c13fe929c4709628ba297bf1dba2d`.
+- **D31. Batch REINFORCE on slide 39.** Sum the weighted scores over the steps of each episode, then average those episode sums across the batch before updating the policy (R12).
 
 ## Open
 

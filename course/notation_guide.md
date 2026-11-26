@@ -92,7 +92,7 @@ Week 5 conventions (instructor, 2026-11-02, deck decision `function_approximatio
 
 | Symbol | Meaning |
 | --- | --- |
-| **θ** | Policy parameters |
+| **θ** | Policy parameters (a vector: bold italic on slides, as in the book; 2026-11-24) |
 | π(a ∣ s, **θ**), π_**θ** | Parameterised policy |
 | J(**θ**) | Performance objective |
 | b(s) | Baseline (see open item O2) |
@@ -101,11 +101,11 @@ Week 5 conventions (instructor, 2026-11-02, deck decision `function_approximatio
 | λ | λ-return and GAE mixing parameter |
 | ρ_t(**θ**) | PPO probability ratio π_**θ** / π_**θ**_old (not r_t, which would clash with reward) |
 | ε | PPO clipping range (see open item O4) |
-| log | Natural logarithm in policy-gradient material: log π(a ∣ s, **θ**), ∇log π (instructor, 2026-11-21: log is more general than the book's ln) |
-| ∇log π(a ∣ s, **θ**) | The **score** (gradient with respect to **θ**); the book's "eligibility vector", named once (2026-11-21). Write ∇_**θ** where **θ** and **w** both appear (2026-11-23) |
+| ln | Natural logarithm in policy-gradient material: ln π(a ∣ s, **θ**), ∇ln π, as in the book (instructor, 2026-11-24; replaces log of 2026-11-21) |
+| ∇ln π(a ∣ s, **θ**) | The **score** or score function (gradient with respect to **θ**); the book's "eligibility vector", named once (2026-11-21). Write ∇_**θ** where **θ** and **w** both appear (2026-11-23) |
 | h(s, a, **θ**) | Action preference; softmax in action preferences π(a ∣ s, **θ**) = e^{h(s,a,**θ**)} / Σ_b e^{h(s,b,**θ**)} (book eq. 13.2) (2026-11-21) |
 | μ(s, **θ**), σ(s, **θ**) | Mean and standard deviation of a Gaussian policy (book §13.7). State on the slide (notes) that this μ is not the state distribution μ^π(s) (2026-11-21) |
-| τ | An episode (trajectory) S_0, A_0, R_1, …, S_T in policy-gradient derivations, e.g. Pr{τ ∣ **θ**}. Context separates it from the Week 6 Polyak rate; say so in a slide note when introduced (2026-11-21; see O5) |
+| τ | A trajectory: a sequence of states, actions and rewards (S_0, A_0, R_1, S_1, …), not necessarily a complete episode, in policy-gradient derivations, e.g. Pr{τ ∣ **θ**}, which uses ℳ for the reward and next state (instructor, 2026-11-25). Context separates it from the Week 6 Polyak rate; say so in a slide note when introduced (2026-11-21; see O5) |
 | ε**u**_k | Finite-difference perturbation: **u**_k is the unit vector of parameter k, ε a small step (not ε-greedy or the PPO clip range) (2026-11-23) |
 | θ (scalar) | The single policy parameter of a one-parameter example, like the one-weight w (2026-11-23) |
 | ĝ | An estimate of ∇J(**θ**) from sampled episodes (2026-11-21) |
@@ -131,7 +131,7 @@ Week 5 conventions (instructor, 2026-11-02, deck decision `function_approximatio
 | O2 | b is both the behaviour policy b(a ∣ s) and the baseline b(s) (the book uses both) | Keep both, as the book does; distinguish by arguments. Alternative: π_β for the behaviour policy in the offline unit (as CS285 does) |
 | O3 | α is the step size and the SAC entropy temperature | Keep α as step size; temperature symbol to be chosen |
 | O4 | ε is ε-greedy and the PPO clip range | Keep both (separate units, context is clear) or use ε_clip |
-| O5 | τ is the soft target-update rate and the IQL expectile | PARTLY RESOLVED by instructor, 2026-11-16: τ for the Polyak rate in Week 6, relying on context (`deep_q_learning` D9). Still open: the IQL expectile symbol when Week 12 needs it. 2026-11-21: τ also denotes an episode (trajectory) in Week 7, separated by context with a slide note (`policy_gradients` D3) |
+| O5 | τ is the soft target-update rate and the IQL expectile | PARTLY RESOLVED by instructor, 2026-11-16: τ for the Polyak rate in Week 6, relying on context (`deep_q_learning` D9). Still open: the IQL expectile symbol when Week 12 needs it. 2026-11-21: τ also denotes a trajectory in Week 7, separated by context with a slide note (`policy_gradients` D3) |
 | O6 | β is the KL coefficient (LLM unit), the IQL/AWR inverse temperature and the book's average-reward step size | Choose per unit and state it on first use |
 | O7 | r is the reward value, r(s, a), the average reward r(π) and the LLM reward model r_φ(x, y) | The expected reward is ℛ(s, a) (instructor, 2026-10-08), so r(s, a) is not used; write the reward model as r_φ(x, y); avoid r(π) beyond the 5-minute mention |
 | O8 | Network parameters: the book uses **w** for values, many deep-RL papers use θ for Q-networks and φ/ψ for critics | Follow the book: **w** for value/critic weights, **θ** for the policy |

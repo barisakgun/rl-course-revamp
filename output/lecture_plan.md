@@ -172,7 +172,7 @@ Teaching 1450.5 + additional administration 19 = 1469.5 of 1,527 usable minutes;
 
 **Worked activity:** Historical overview then parameterized policy and score-function/reward-to-go derivation; finish sampled example in next session.
 
-**Pacing:** Ten-minute history is retained. Moving the sample calculation avoids silently reducing baseline/critic depth. Confidence: medium.
+**Pacing:** Ten-minute history is retained. Moving the sample calculation avoids silently reducing baseline/critic depth. Delivery (instructor, 2026-11-26, policy_gradients D32) ends this session once the trajectory gradient is checked on the worked example; reward-to-go, the policy-gradient theorem, REINFORCE and the sampled update open session 7.2. Confidence: medium.
 
 | Exclusive teaching segment | Minutes |
 | --- | --- |
@@ -188,7 +188,7 @@ Teaching 1450.5 + additional administration 19 = 1469.5 of 1,527 usable minutes;
 
 **Worked activity:** Finish gradient example, baseline identity and variance reasoning; advantage and critic motivation.
 
-**Pacing:** Five administrative minutes remain separate. Brief psychology comments replace narration inside examples. Confidence: medium.
+**Pacing:** Five administrative minutes remain separate. Brief psychology comments replace narration inside examples. Delivery (instructor, 2026-11-26, policy_gradients D32) opens with reward-to-go, the policy-gradient theorem, REINFORCE and the sampled update carried over from 7.1, then the baseline, advantage and critic material. Confidence: medium.
 
 | Exclusive teaching segment | Minutes |
 | --- | --- |

@@ -1,5 +1,27 @@
 # Decision Log
 
+## 2026-11-26 — Week 7 deck (`policy_gradients`) done
+
+- Authority: instructor ("commit everything and close this week"), recorded as [policy_gradients D33](lectures/policy_gradients.md). Accepted deck SHA-256 `9a1b7874292ec2e5727182092e48ddee433c13fe929c4709628ba297bf1dba2d`, 56 slides (50 visible). Session break after slide 31 (D32); targets 62.5 and 62 minutes within the delivery allowance, allocations unchanged. No scope, mastery or assessment change beyond the 2026-11-26 entries.
+
+## 2026-11-26 — Week 7 session break moved (`policy_gradients` D32)
+
+- Authority: instructor ("Yes, break after 31"), recorded as [policy_gradients D32](lectures/policy_gradients.md).
+- What changes: the accepted plan put the score-function **and reward-to-go** derivation in 7.1 (`reinforce`) and only the end of the sampled example in 7.2 (`baseline`). Delivery now ends 7.1 after the trajectory gradient is checked on the worked example; reward-to-go, the policy-gradient theorem, REINFORCE and the sampled update open 7.2. Feasibility notes of both sessions in `decisions/topic_decisions.yaml` updated.
+- Why: the redesigned 7.1 (motivation, objective, worked example, one-step and trajectory derivations) needs about 62.5 minutes up to that point, and the check of the trajectory gradient is a natural stopping point (ChatGPT review, K56).
+- Evidence: slide-level estimates in the deck notes, including the instructor's trims (D29, D30).
+- Displacement: about 23 minutes of derivation and REINFORCE move into 7.2; 7.2's baseline, advantage and critic material was compressed by the instructor (identity, table, advantage, critic slides shortened; live fallback on the baseline table, D30). Nothing is removed from scope.
+- Prerequisites: unchanged at session level; 7.2 now starts mid-derivation, so the trajectory slides precede it. A3 (release Week 8) still follows both sessions.
+- Time budget: allocations unchanged (59 and 54 + 5). Slide targets are 62.5 and 62 minutes, within the 63-minute delivery allowance; the five project minutes in 7.2 are separate, which leaves a buffer of about 3 minutes in that class.
+
+## 2026-11-26 — Week 7 delivery and REINFORCE batching
+
+- The instructor confirmed the checkpoint accounting and live fallback for the baseline exercise, and agreed with the correction to the batch estimator. See [policy_gradients D30–D31](lectures/policy_gradients.md).
+
+## 2026-11-24 — Week 7 deck (`policy_gradients`): redesign started
+
+- Authority: instructor, recorded as [policy_gradients D19–D29](lectures/policy_gradients.md). The first render lacked motivation, flow, a clear example and a discussion of the objective; the instructor ported last semester's slides to teach in time. The example is reordered (γ = 1 first), log becomes ln, vector **θ** is bold italic, and 𝒯 and ℛ replaced ℳ in the episode probability until 2026-11-25, when the instructor returned to ℳ with the rewards in τ (D26). The discount convention across the example is D27 (2026-11-25). D28–D29 (2026-11-25): 7.2 revised on the same example; timing to be decided when the deck is finished. Notation guide updated. No scope, mastery or assessment change; slide targets are not set yet.
+
 ## 2026-11-23 — Week 7 deck (`policy_gradients`): instructor choices after the cross-review
 
 - Authority: instructor's answers to Q1, Q3–Q8 (Q8 in part) and Q10, recorded as [policy_gradients D5–D12](lectures/policy_gradients.md); a second answer the same day added D13–D15 (2-minute Gaussian score, puck world kept with class time, one deck for 7.1–7.2 with a later merge of 8.1 possible). D16: pendulum in 7.1 and puck world in 7.2; slide targets estimated at 63 and 58 + 5 administrative minutes, allocations unchanged. D17: puck world is shown with its published discrete actions, then redesigned for a two-axis force.

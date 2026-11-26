@@ -1,0 +1,434 @@
+# Week 7 deck `policy_gradients`: revised session 7.2 slides (instructor-approved, 2026-11-25). Claude's renderer input, used once to
+# replace the first-render B-slides in the instructor-edited deck. Not maintained: the PPTX is the source.
+# Numbers: scripts/check_policy_gradients_claude.py §10–11. Minutes are estimates.
+
+deck:
+  template: course/templates/lecture_template_claude.pptx
+  output: course/lectures/week07/policy_gradients_72_claude.pptx
+  preview: output/lectures/week07/policy_gradients_72_claude_preview.png
+  session_id: baseline
+  qa_minutes: 0
+  title: Policy gradients (session 7.2, revised)
+  author: Barış Akgün
+  term: Fall 2026
+
+tree: &tree
+  - {box: [0.35, 2.45, 1.15, 0.6], text: 'Start', size: 18}
+  - {box: [2.95, 1.35, 1.15, 0.6], text: 'High', size: 18}
+  - {box: [2.95, 3.6, 1.15, 0.6], text: 'Low', size: 18}
+  - {line: [1.5, 2.6, 2.95, 1.75], arrow: true, color: 'C00000', weight: 2}
+  - {line: [1.5, 2.9, 2.95, 3.8], arrow: true, color: '2F5597', weight: 2}
+  - {line: [4.1, 1.55, 5.3, 1.2], arrow: true, color: 'C00000', weight: 2}
+  - {line: [4.1, 1.75, 5.3, 2.2], arrow: true, color: '2F5597', weight: 2}
+  - {line: [4.1, 3.8, 5.3, 3.4], arrow: true, color: 'C00000', weight: 2}
+  - {line: [4.1, 4.0, 5.3, 4.4], arrow: true, color: '2F5597', weight: 2}
+  - {label: 'End', box: [5.3, 1.02, 0.7, 0.35], size: 16}
+  - {label: 'End', box: [5.3, 2.02, 0.7, 0.35], size: 16}
+  - {label: 'End', box: [5.3, 3.22, 0.7, 0.35], size: 16}
+  - {label: 'End', box: [5.3, 4.22, 0.7, 0.35], size: 16}
+  - {label: 'up, +2', box: [1.2, 1.78, 1.2, 0.32], size: 16}
+  - {label: 'down, +2', box: [1.1, 3.5, 1.3, 0.32], size: 16}
+  - {label: 'up, +4', box: [4.1, 0.98, 1.2, 0.32], size: 16}
+  - {label: 'down, +2', box: [4.05, 2.15, 1.3, 0.32], size: 16}
+  - {label: 'up, +2', box: [4.1, 3.2, 1.2, 0.32], size: 16}
+  - {label: 'down, 0', box: [4.05, 4.35, 1.3, 0.32], size: 16}
+
+slides:
+  - id: C02b
+    kind: math
+    title: How much experience did improvement take?
+    pictures:
+      - {file: course/lectures/week07/assets/baxter2001_fig9_claude.png, box: [0.4, 1.05, 7.4]}
+    body_box: [8.1, 1.2, 5.0, 1.2]
+    size: 20
+    body:
+      - {text: '96 of 100 training runs in this mean; four other runs appear in Fig. 10.'}
+    blocks:
+      - box: [8.1, 2.4, 5.0, 0.8]
+        size: 20
+        items:
+          - {text: '**What does the horizontal axis count?**'}
+      - box: [8.1, 3.2, 5.0, 1.0]
+        size: 20
+        items:
+          - {text: '**How would we measure the variability of a gradient estimate?**'}
+      - box: [8.1, 4.3, 5.0, 1.8]
+        size: 20
+        items:
+          - {text: 'As on "Same mean, less spread": fix the policy, collect many episodes, and look at the spread of their estimates.'}
+    footnote: 'Baxter, Bartlett and Weaver (2001), Fig. 9, p. 370.'
+    reveal: ['yaml:blocks.2']
+    minutes: 2
+    sources: ['Baxter, Bartlett and Weaver 2001, Fig. 9, p. 370 (arXiv 1106.0666; crop of the paper page)', 'policy_gradients D14']
+    notes: |
+      C02b. The axis counts simulated steps of the puck world; the curve improves past 10^8 of them. Training used CONJPOMDP with
+      GPOMDP gradient estimates (one million simulated steps per estimate, p. 369). Four poorer runs were omitted "because they
+      gave misleadingly large error bars" (p. 369). The paper does not specify the Fig. 9 bar formula. The plot shows performance
+      and the amount of experience; it does not measure gradient variance, which is one possible reason that so much experience
+      was needed. The next slides reduce that variance on our example.
+
+  - id: C03
+    kind: math
+    title: Better than what the policy usually gets?
+    tables:
+      - box: [0.6, 1.2, 12.1]
+        size: 18
+        row_h: 0.58
+        align_left: true
+        widths: [2.2, 1.7, 1.4, 1.3, 2.2, 3.6]
+        header: ['Action in High', 'Probability', 'Reward', 'Score', 'Reward × score', 'Centered: (reward − 3) × score']
+        rows:
+          - ['up', '½', '4', '+½', '2', '']
+          - ['down', '½', '2', '−½', '−1', '']
+      - box: [0.6, 1.2, 12.1]
+        size: 18
+        row_h: 0.58
+        align_left: true
+        widths: [2.2, 1.7, 1.4, 1.3, 2.2, 3.6]
+        header: ['Action in High', 'Probability', 'Reward', 'Score', 'Reward × score', 'Centered: (reward − 3) × score']
+        rows:
+          - ['up', '½', '4', '+½', '2', '(+1)(+½) = +½']
+          - ['down', '½', '2', '−½', '−1', '(−1)(−½) = +½']
+    blocks:
+      - box: [0.6, 3.2, 12.1, 0.6]
+        size: 22
+        items:
+          - {text: 'Back to High, at $\theta=0$. **Question:** down earned 2. Should down become more likely?'}
+      - box: [0.6, 3.95, 12.1, 0.9]
+        size: 22
+        items:
+          - {text: 'What this policy usually gets from High: ½(4) + ½(2) = **3**. Up is 1 above it, down is 1 below it.'}
+      - box: [0.6, 4.95, 12.1, 1.5]
+        size: 22
+        items:
+          - 'Subtract 3 from both rewards: now both samples push toward up.'
+          - '**Is the average still the gradient, ½?**'
+    reveal: ['yaml:blocks.1', 'yaml:tables.1', 'yaml:blocks.2']
+    minutes: 3
+    sources: ['"One decision: check the gradient by hand"', 'check_policy_gradients_claude.py §11']
+    notes: |
+      C03. Continues the one-decision slide of 7.1, where both rewards were positive and each sample pushed toward the action that
+      was taken. Yes: both entries are ½, so the average is ½, as before. The next slide shows that this always holds.
+
+  - id: C04
+    kind: math
+    title: Why subtracting a state baseline works
+    body_box: [0.6, 1.0, 12.1, 2.9]
+    size: 22
+    eq_size: 22
+    body:
+      - {text: 'What we subtract, for a fixed state $s$ and any function $b(s)$ of the state:'}
+      - {eq: '\mathbb{E}_{\pi}\left[b(s)\nabla\ln\ \pi(A_t\mid s,\boldsymbol{\theta})\mid S_t=s\right]=b(s)\sum_a\pi(a\mid s,\boldsymbol{\theta})\nabla\ln\ \pi(a\mid s,\boldsymbol{\theta})'}
+      - {eq: '=b(s)\sum_a\nabla\pi(a\mid s,\boldsymbol{\theta})=b(s)\nabla\sum_a\pi(a\mid s,\boldsymbol{\theta})=b(s)\nabla1=0'}
+    blocks:
+      - box: [0.6, 3.95, 12.1, 0.6]
+        size: 22
+        items:
+          - {text: '**Question:** where did we need $b$ not to depend on the action?'}
+      - box: [0.6, 4.5, 12.1, 0.6]
+        size: 22
+        items:
+          - {text: 'When we moved $b(s)$ out of the sum over actions.'}
+      - box: [0.6, 5.1, 12.1, 1.7]
+        size: 22
+        eq_size: 24
+        items:
+          - {text: 'So we may use this estimate instead, with the same average:'}
+          - {eq: '\hat{g}=\sum_{t=0}^{T-1}\gamma^t\left[G_t-b(S_t)\right]\nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})'}
+    reveal: ['yaml:blocks.1', 'yaml:blocks.2']
+    minutes: 6
+    sources: ['old P44 (baseline identity)', 'book eq. 13.10 printed 329 / PDF 351', 'CS234 L6 p. 12']
+    notes: |
+      C04. The second line uses π ∇ln π = ∇π, the identity of the one-step slide. Start at the state, average over its actions, then
+      average over the visited states; γ^t multiplies a zero. A baseline fitted on earlier data also works, because it is fixed
+      before these actions are sampled. What happens if we subtract the chosen action's own reward in High? Every update is zero:
+      that baseline depends on the action. Here b(s) is the baseline; b(a | s) was the behaviour policy.
+
+  - id: C05
+    kind: math
+    title: Same expected update, different spread
+    tables:
+      - box: [0.5, 1.15, 12.3]
+        size: 18
+        row_h: 0.55
+        align_left: true
+        widths: [3.4, 1.5, 1.5, 1.5, 1.7, 1.2, 1.5]
+        header: ['Weight on each score', 'up, up', 'up, down', 'down, up', 'down, down', 'Mean', 'Variance']
+        rows:
+          - ['Full return, $G_0$', '6', '0', '0', '−2', '1', '9']
+          - ['Reward-to-go, $G_t$', '5', '1', '−1', '−1', '1', '6']
+          - ['$G_t$ − 3', '', '', '', '', '', '']
+          - ['$G_t$ − $v^{\pi}(S_t)$', '', '', '', '', '', '']
+          - ['$G_t$ − 10', '', '', '', '', '', '']
+      - box: [0.5, 1.15, 12.3]
+        size: 18
+        row_h: 0.55
+        align_left: true
+        widths: [3.4, 1.5, 1.5, 1.5, 1.7, 1.2, 1.5]
+        header: ['Weight on each score', 'up, up', 'up, down', 'down, up', 'down, down', 'Mean', 'Variance']
+        rows:
+          - ['Full return, $G_0$', '6', '0', '0', '−2', '1', '9']
+          - ['Reward-to-go, $G_t$', '5', '1', '−1', '−1', '1', '6']
+          - ['$G_t$ − 3', '2', '1', '−1', '2', '1', '1.5']
+          - ['$G_t$ − $v^{\pi}(S_t)$', '', '', '', '', '', '']
+          - ['$G_t$ − 10', '', '', '', '', '', '']
+      - box: [0.5, 1.15, 12.3]
+        size: 18
+        row_h: 0.55
+        align_left: true
+        widths: [3.4, 1.5, 1.5, 1.5, 1.7, 1.2, 1.5]
+        header: ['Weight on each score', 'up, up', 'up, down', 'down, up', 'down, down', 'Mean', 'Variance']
+        rows:
+          - ['Full return, $G_0$', '6', '0', '0', '−2', '1', '9']
+          - ['Reward-to-go, $G_t$', '5', '1', '−1', '−1', '1', '6']
+          - ['$G_t$ − 3', '2', '1', '−1', '2', '1', '1.5']
+          - ['$G_t$ − $v^{\pi}(S_t)$', '1.5', '0.5', '0.5', '1.5', '1', '0.25']
+          - ['$G_t$ − 10', '', '', '', '', '', '']
+      - box: [0.5, 1.15, 12.3]
+        size: 18
+        row_h: 0.55
+        align_left: true
+        widths: [3.4, 1.5, 1.5, 1.5, 1.7, 1.2, 1.5]
+        header: ['Weight on each score', 'up, up', 'up, down', 'down, up', 'down, down', 'Mean', 'Variance']
+        rows:
+          - ['Full return, $G_0$', '6', '0', '0', '−2', '1', '9']
+          - ['Reward-to-go, $G_t$', '5', '1', '−1', '−1', '1', '6']
+          - ['$G_t$ − 3', '2', '1', '−1', '2', '1', '1.5']
+          - ['$G_t$ − $v^{\pi}(S_t)$', '1.5', '0.5', '0.5', '1.5', '1', '0.25']
+          - ['$G_t$ − 10', '−5', '1', '−1', '9', '1', '26']
+    blocks:
+      - box: [0.5, 4.65, 12.3, 0.6]
+        size: 20
+        items:
+          - {text: '$\theta=0,\ \gamma=1$. Values of this policy: $v^{\pi}$ = 4 in Start, 3 in High, 1 in Low. Fill in rows 3 and 4.'}
+      - box: [0.5, 5.2, 12.3, 0.6]
+        size: 20
+        items:
+          - {text: 'Example, down then up with $v^{\pi}$: (4 − 4)(−½) + (2 − 1)(½) = ½. On its own, this episode had given −1.'}
+      - box: [0.5, 5.75, 12.3, 0.6]
+        size: 20
+        items:
+          - {text: '**Question:** does a larger baseline help?'}
+      - box: [0.5, 6.25, 12.3, 0.6]
+        size: 20
+        items:
+          - {text: 'The average stays 1 for every baseline. The spread does not: a poor baseline can make it worse.'}
+    reveal: ['yaml:tables.1', 'yaml:blocks.1', 'yaml:tables.2', 'yaml:blocks.2', ['yaml:tables.3', 'yaml:blocks.3']]
+    minutes: 6
+    sources: ['"Same mean, less spread"', 'check_policy_gradients_claude.py §11']
+    notes: |
+      C05. The first two rows are from "Same mean, less spread". Each entry is one episode's estimate, the sum over its two actions of
+      weight × score; the four episodes are equally likely. With v^π every episode points toward up, including the one that
+      pointed the wrong way in "REINFORCE on our example". v^π is the natural choice, not the variance-minimizing one in
+      general. The students found the values of High, Low and Start on the theorem-on-our-example slide.
+
+  - id: C07
+    kind: math
+    title: 'Advantage: better than the policy usually does'
+    drawing:
+      - *tree
+    body_box: [6.2, 1.0, 6.9, 2.0]
+    size: 20
+    eq_size: 22
+    body:
+      - {text: 'With $b=v^{\pi}$, the weight estimates the **advantage**:'}
+      - {eq: 'A^{\pi}(s,a)=q^{\pi}(s,a)-v^{\pi}(s)'}
+      - {eq: '\mathbb{E}_{\pi}[G_t-v^{\pi}(S_t)\mid S_t=s,A_t=a]=A^{\pi}(s,a)'}
+    blocks:
+      - box: [6.2, 3.1, 6.9, 1.4]
+        size: 20
+        eq_size: 20
+        items:
+          - {text: 'It can replace $q^{\pi}$ in the theorem, because $v^{\pi}(S_t)$ is a baseline:'}
+          - {eq: '\nabla J(\boldsymbol{\theta})=\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[\sum_{t=0}^{T-1}\gamma^tA^{\pi_{\boldsymbol{\theta}}}(S_t,A_t)\nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right]'}
+      - box: [0.4, 4.95, 12.6, 0.6]
+        size: 20
+        items:
+          - {text: '**Find** (with $\theta=0,\ \gamma=1$) the action values, the value and the two advantages in Start.'}
+      - box: [0.4, 5.5, 12.6, 1.2]
+        size: 20
+        items:
+          - {text: '$q^{\pi}$: up 2 + 3 = 5, down 2 + 1 = 3. $v^{\pi}$ = ½(5) + ½(3) = 4. Advantages: up **+1**, down **−1**.'}
+          - {text: 'Both rewards on the way are positive, and still one action is worse than usual.'}
+    reveal: ['yaml:blocks.0', 'yaml:blocks.2']
+    minutes: 5
+    sources: ['old P45 (advantage)', 'check_policy_gradients_claude.py §11']
+    notes: |
+      C07. Positive advantage: more likely; negative: less likely. The advantages average to zero under the policy,
+      ½(+1) + ½(−1) = 0. For one episode, G_0 − v^π(Start) is only a sample of the advantage: after up and down it is 4 − 4 = 0,
+      although up's advantage is +1.
+
+  - id: C08a
+    kind: math
+    title: REINFORCE with a learned baseline
+    pictures:
+      - {deck: 'sources/current_course/7 - Policy Space Methods.pptx', slide: 46, shape: 'Picture 3', box: [1.6, 2.35, 9.6]}
+    body_box: [0.5, 0.95, 12.4, 1.3]
+    size: 22
+    body:
+      - 'We do not know $v^{\pi}$. Learn $\hat{v}(s,\mathbf{w})$ from the returns, as in Monte Carlo value approximation'
+      - 'Then use $G_t-\hat{v}(S_t,\mathbf{w})$ as the weight on the score'
+    minutes: 2
+    sources: ['old P46 (book box printed 330 / PDF 352)', 'book §13.4 printed 329–330']
+    notes: |
+      C08a. Two sets of parameters and two step sizes: w for the baseline, θ for the policy. The book writes the step sizes with
+      superscripts, and calls the difference G − v̂ "δ"; it is not yet the TD error. The box updates inside the loop.
+
+  - id: C08
+    kind: math
+    title: Learn the baseline and update the policy
+    drawing:
+      - {box: [0.5, 1.1, 5.9, 0.6], text: 'Value fit', size: 22}
+      - {box: [6.9, 1.1, 6.0, 0.6], text: 'Actor update', size: 22, tint: true}
+    blocks:
+      - box: [0.5, 1.9, 5.9, 2.2]
+        size: 20
+        eq_size: 22
+        items:
+          - {text: 'Make $\hat{v}(S_t,\mathbf{w})$ close to the observed $G_t$: minimize the mean of'}
+          - {eq: '\frac{1}{2}\left[G_t-\hat{v}(S_t,\mathbf{w})\right]^2'}
+      - box: [6.9, 1.9, 6.1, 2.4]
+        size: 20
+        eq_size: 20
+        items:
+          - {text: 'Treat the difference as a number:'}
+          - {eq: '\hat{A}_t=G_t-\hat{v}(S_t,\mathbf{w})'}
+          - {eq: '\boldsymbol{\theta}\leftarrow\boldsymbol{\theta}+\alpha_{\boldsymbol{\theta}}\sum_t\gamma^t\hat{A}_t\ \nabla_{\boldsymbol{\theta}}\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})'}
+      - box: [0.5, 4.6, 12.4, 0.6]
+        size: 22
+        items:
+          - {text: '**Question:** which parameters does each of the two updates change?'}
+      - box: [0.5, 5.25, 12.4, 1.2]
+        size: 22
+        items:
+          - 'The value fit changes $\mathbf{w}$ only; the actor update changes $\boldsymbol{\theta}$ only.'
+          - 'In the actor update $\hat{v}$ is a fixed number: no gradient flows back into the baseline.'
+    reveal: ['yaml:blocks.3']
+    minutes: 4
+    sources: ['old P46 (REINFORCE with baseline)', 'book box printed 330 / PDF 352', 'A3 starter']
+    notes: |
+      C08. Use predictions made before this episode was collected, then fit the baseline to its returns for later episodes, with
+      its own step size α_w. The policy loss in code is −Σ_t γ^t Â_t ln π; stop gradients through Â_t (A3's "accidental baseline
+      gradient"). Detaching a prediction fitted to the very same actions does not remove its dependence on them.
+
+  - id: C09a
+    kind: math
+    title: From a baseline to a critic
+    body_box: [0.6, 1.1, 12.1, 2.7]
+    size: 24
+    body:
+      - 'REINFORCE waits for the end of the episode: $G_t$ needs all later rewards'
+      - 'Week 3: bootstrapped targets can be used right away, with less variance and some bias'
+      - 'Can we do the same for the policy update?'
+    blocks:
+      - box: [0.6, 3.9, 12.1, 2.7]
+        size: 24
+        items:
+          - '**Actor:** the policy $\pi(a\mid s,\boldsymbol{\theta})$, which chooses the actions'
+          - '**Critic:** a learned value $\hat{v}(s,\mathbf{w})$ that also judges where the action led'
+          - 'A baseline is used for $S_t$ only. A critic is used for $S_t$ **and** $S_{t+1}$.'
+    reveal: ['yaml:blocks.0']
+    minutes: 2
+    sources: ['old P48 ("Remember the critic")', 'book §13.5 printed 331 / PDF 353']
+    notes: |
+      C09a. The actor and the critic were named on the comparison slide at the start of 7.1; this is the first use. The distinction
+      in the last line is the book's: a baseline is computed before the action and cannot judge it.
+
+  - id: C09
+    kind: math
+    title: Can the actor learn after one transition?
+    body_box: [0.6, 0.95, 12.1, 1.5]
+    size: 22
+    eq_size: 24
+    body:
+      - {text: 'Use the TD error as the weight on the score:'}
+      - {eq: '\delta_t=R_{t+1}+\gamma\hat{v}(S_{t+1},\mathbf{w})-\hat{v}(S_t,\mathbf{w})'}
+    blocks:
+      - box: [0.6, 2.35, 12.1, 2.1]
+        size: 22
+        eq_size: 22
+        items:
+          - {text: 'If the critic were exact, $\hat{v}=v^{\pi}$:'}
+          - {eq: '\mathbb{E}_{\pi}[\delta_t\mid s,a]=\mathbb{E}_{\pi}[R_{t+1}+\gamma v^{\pi}(S_{t+1})\mid s,a]-v^{\pi}(s)'}
+          - {eq: '=q^{\pi}(s,a)-v^{\pi}(s)=A^{\pi}(s,a)'}
+      - box: [0.6, 4.5, 12.1, 0.6]
+        size: 22
+        items:
+          - {text: 'Our example, Start, up: 2 + 3 − 4 = **+1**, the advantage of up, after one step.'}
+      - box: [0.6, 5.15, 12.1, 0.6]
+        size: 22
+        items:
+          - {text: '**Question:** which of the two predictions depends on the action that was chosen?'}
+      - box: [0.6, 5.75, 12.1, 0.6]
+        size: 22
+        items:
+          - {text: '$\hat{v}(S_{t+1},\mathbf{w})$: the action decides the next state. An error there is not a baseline.'}
+    reveal: ['yaml:blocks.0', 'yaml:blocks.1', 'yaml:blocks.3']
+    minutes: 6
+    sources: ['old P51 (TD error as advantage, step by step)', 'book §13.5 printed 331 / PDF 353; §14.2']
+    notes: |
+      C09. The middle step is the Bellman equation for q^π. The value after the last step is zero. The actor can update right away
+      with γ^t δ_t ∇_θ ln π(A_t | S_t, θ). Second psychology line: a prediction error measures how far the outcome departs from
+      expectation, the idea behind models of conditioning (book §14.2). 2 + 3 − 4 uses γ = 1.
+
+  - id: C10
+    kind: math
+    title: Can a critic reverse the update?
+    body_box: [0.5, 1.0, 12.3, 0.7]
+    size: 22
+    body:
+      - {text: 'A poor critic, $\gamma=1$: **Start 4** (correct), **High 0** (true 3), **Low 3** (true 1)'}
+    tables:
+      - box: [0.5, 1.75, 7.4]
+        size: 18
+        row_h: 0.55
+        align_left: true
+        widths: [2.2, 2.2, 3.2]
+        header: ['First action', 'True action value', 'One-step target with this critic']
+        rows:
+          - ['up → High', '5', '']
+          - ['down → Low', '3', '']
+      - box: [0.5, 1.75, 7.4]
+        size: 18
+        row_h: 0.55
+        align_left: true
+        widths: [2.2, 2.2, 3.2]
+        header: ['First action', 'True action value', 'One-step target with this critic']
+        rows:
+          - ['up → High', '5', '2 + 0 = 2']
+          - ['down → Low', '3', '2 + 3 = 5']
+      - box: [0.5, 4.15, 12.3]
+        size: 18
+        row_h: 0.55
+        align_left: true
+        widths: [3.6, 3.6, 3.2, 1.9]
+        header: ['Expected update at $\theta$ = 0', 'First decision', 'Second decision', 'Total']
+        rows:
+          - ['With the true values', '½(5 − 4)(½) + ½(3 − 4)(−½) = ½', '½', '+1']
+          - ['With this critic', '½(2 − 4)(½) + ½(5 − 4)(−½) = −¾', '½', '−¼']
+    blocks:
+      - box: [8.3, 1.75, 4.7, 1.2]
+        size: 20
+        items:
+          - {text: '**Question:** which first action does this critic favor?'}
+      - box: [8.3, 2.85, 4.7, 0.6]
+        size: 20
+        items:
+          - {text: 'Down, the worse one.'}
+      - box: [0.5, 5.9, 12.3, 0.6]
+        size: 20
+        items:
+          - {text: 'The second decision ends the episode: the critic''s error acts as a baseline and cancels on average.'}
+      - box: [0.5, 6.45, 12.3, 0.6]
+        size: 20
+        items:
+          - {text: '**Next (8.1):** how should the critic learn, and how should the actor use it?'}
+    reveal: ['yaml:tables.1', 'yaml:blocks.1', ['yaml:tables.2', 'yaml:blocks.2'], 'yaml:blocks.3']
+    minutes: 5
+    sources: ['old P59 (bias in actor–critic, with numbers)', 'check_policy_gradients_claude.py §11']
+    notes: |
+      C10. Such predictions are possible early in learning. The target for up is 2 + v̂(High) = 2, for down 2 + v̂(Low) = 5. The
+      value of Start is subtracted from both and does not matter. Second decision: the next state is the end, with value 0, so
+      the error in v̂(High) or v̂(Low) is an error in the current state's value, a baseline; the expected contribution is ½ for
+      either critic. Totals: +1 and −¼, so this critic turns the update around. A wrong baseline costs variance; a wrong critic
+      can cost the direction.

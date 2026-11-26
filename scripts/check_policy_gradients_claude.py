@@ -314,6 +314,34 @@ def main() -> None:
         t1 = sum(0.25 * 0.5 * (rew[nxt[a]][b] - v[nxt[a]]) * k[b] for a, b in pairs)
         print(f"critic {v}: start {t0:+.3f}, second {t1:+.3f}, total {t0 + t1:+.3f}")
 
+    # §10 --------------------------------------------------------------------------------------
+    section("10 The reordered example (Start/High/Low, gamma = 1; deck slides E1-E8)")
+    for q in (0.1, 0.5, 0.9):
+        J_ = sum((q if a == 0 else 1 - q) * (q if b == 0 else 1 - q) * (2 + rew[nxt[a]][b]) for a, b in pairs)
+        print(f"p = {q}: J = {J_:.3f}, 2 + 4p = {2 + 4 * q:.3f}")
+    full = [(2 + rew[nxt[a]][b]) * (k[a] + k[b]) for a, b in pairs]
+    rtg = [(2 + rew[nxt[a]][b]) * k[a] + rew[nxt[a]][b] * k[b] for a, b in pairs]
+    for name, x in (("full return", full), ("reward-to-go", rtg)):
+        mean = sum(x) / 4
+        print(f"{name}: {x}, mean {mean}, variance {sum(v * v for v in x) / 4 - mean ** 2}")
+    start = 0.5 * 5 * 0.5 + 0.5 * 3 * -0.5
+    high = 0.5 * 4 * 0.5 + 0.5 * 2 * -0.5
+    low = 0.5 * 2 * 0.5 + 0.5 * 0 * -0.5
+    print(f"theorem: {start} + 0.5 * {high} + 0.5 * {low} = {start + 0.5 * high + 0.5 * low}")
+    print(f"one decision in High: {high}; p after theta = -0.1: {sigmoid(-0.1):.3f}")
+
+    # §11 --------------------------------------------------------------------------------------
+    section("11 Session 7.2 on the same example (gamma = 1, theta = 0)")
+    vS, vH, vL = 4, 3, 1
+    for name, b0, b1 in (("none", 0, (0, 0)), ("3", 3, (3, 3)), ("v^pi", vS, (vH, vL)), ("10", 10, (10, 10))):
+        est = [(2 + rew[nxt[a]][b] - b0) * k[a] + (rew[nxt[a]][b] - b1[0 if nxt[a] == "U" else 1]) * k[b] for a, b in pairs]
+        mean = sum(est) / 4
+        print(f"baseline {name:5s} {est} mean {mean} variance {sum(e * e for e in est) / 4 - mean ** 2}")
+    for h_, l_ in ((vH, vL), (0, 3)):
+        first = 0.5 * (2 + h_ - vS) * 0.5 + 0.5 * (2 + l_ - vS) * -0.5
+        second = sum(0.25 * (rew[nxt[a]][b] - (h_ if nxt[a] == "U" else l_)) * k[b] for a, b in pairs)
+        print(f"critic Start {vS}, High {h_}, Low {l_}: targets {2 + h_}, {2 + l_}; first {first}, second {second}, total {first + second}")
+
 
 if __name__ == "__main__":
     main()

@@ -171,7 +171,7 @@ Local decks with no page-level evidence (added or not exported when the evidence
 - **Teaching:** 59 min (range 55–68); confidence medium
 - **Requires:** 3.2 `returns`, 5.1 `linear`
 - **Worked activity:** Historical overview then parameterized policy and score-function/reward-to-go derivation; finish sampled example in next session.
-- **Pacing note:** Ten-minute history is retained. Moving the sample calculation avoids silently reducing baseline/critic depth.
+- **Pacing note:** Ten-minute history is retained. Moving the sample calculation avoids silently reducing baseline/critic depth. Delivery (instructor, 2026-11-26, policy_gradients D32) ends this session once the trajectory gradient is checked on the worked example; reward-to-go, the policy-gradient theorem, REINFORCE and the sampled update open session 7.2.
 - **Segments:** Gradient-free and finite-difference historical overview (10 min); Stochastic parameterization and continuous actions (9 min); Score-function and reward-to-go derivation (40 min)
 
 | Topic group | Role · mastery · delivery | Accepted scope | Topics |
@@ -185,7 +185,7 @@ Local decks with no page-level evidence (added or not exported when the evidence
 - **Teaching:** 54 min (range 50–65); plus 5 min administration; confidence medium
 - **Requires:** 7.1 `reinforce`
 - **Worked activity:** Finish gradient example, baseline identity and variance reasoning; advantage and critic motivation.
-- **Pacing note:** Five administrative minutes remain separate. Brief psychology comments replace narration inside examples.
+- **Pacing note:** Five administrative minutes remain separate. Brief psychology comments replace narration inside examples. Delivery (instructor, 2026-11-26, policy_gradients D32) opens with reward-to-go, the policy-gradient theorem, REINFORCE and the sampled update carried over from 7.1, then the baseline, advantage and critic material.
 - **Segments:** Finish sampled REINFORCE example (8 min); Baseline identity and variance/evaluation example (22 min); Advantage interpretation (12 min); Motivate learned critic and its bias (12 min)
 - **Prerequisite for:** A3 Policy-gradient estimators and update diagnosis (release week 8)
 

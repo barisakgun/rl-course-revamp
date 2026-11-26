@@ -2,7 +2,7 @@
 
 # Text view: policy_gradients_claude.pptx
 
-SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
+SHA-256 `9a1b7874292ec2e5727182092e48ddee433c13fe929c4709628ba297bf1dba2d`
 
 ## 1. P00 — COMP438/538 Reinforcement Learning
 
@@ -12,11 +12,11 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 **Notes:**
 
-> P00. Present the title while opening P01.
+> P00. Present the title while opening the pendulum slide.
 >
-> Target: 0 min. Sources: old P1 (title), Introduction title format.
+> Target: 0 min (estimate, 2026-11-26; session 7.1, running total 0 min). Sources: old P1 (title), Introduction title format
 
-## 2. P01 — Which torque keeps the pendulum upright?
+## 2. P01 — Balance the pendulum with RL
 
 *Diagram `native:fig:group`:*
 
@@ -24,44 +24,123 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 - torque
 
-- We can run the pendulum and observe its motion. Which information should the controller use?
+- How to keep the pendulum upright?
+- We can apply torque at the hinge
+- We can observe the motion of the pendulum
+- We are not given a model.
+- Formulate the problem, and suggest a solution.
 
 - State: angle and angular velocity
-- Action: signed torque
-- Reward: +1 for each transition ending within the upright range
+- Action: signed torque (?)
+- Reward: +1 for each transition ending within the "upright range"
 - Episode ends on leaving that range
+
+- What would change if the pendulum started in an arbitrary orientation?
 
 **Notes:**
 
-> P01. Start near upright. At the same angle the pendulum can move toward upright or fall away; velocity
-> distinguishes those situations (is the angle alone Markov?). The physical dynamics are unknown to the learner.
-> Week 6's DQN compared one output per discrete action. With continuously variable torque, finding the greedy torque
-> would itself require an optimization. Introduce the alternative of directly producing an action distribution.
+> P01. The slide asks students to formulate the problem first; the MDP comes on the click. Start near upright. At the same angle the pendulum can move toward upright or fall away; velocity distinguishes those situations (is the angle alone Markov?). The "(?)" after signed torque: the torque is a real number, so what does the action set look like? Week 6's DQN compared one output per discrete action; with a continuous torque, finding the greedy torque would itself be an optimization at every step. Last question: from an arbitrary orientation the pendulum must be swung up, so the reward and the termination rule need to change.
 >
-> Target: 2 min. Sources: old P41 (pendulum drawing, symbols replaced by words), Week 6 D13, policy_gradients D16.
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 3 min). Sources: old P41 (pendulum drawing, symbols replaced by words), Week 6 closing question
 
-## 3. P02 — Why represent the policy directly?
+## 3. I03 — Value-Based Control Methods:
+
+- DP:
+  - Value Iteration: Estimate values, pick the best actions
+  - Policy Iteration: Evaluate a policy, pick better actions (policy improvement theorem), repeat until no change in policy
+- Model Free: Learning Q-Values through experience, exploration vs exploitation
+  - Typical Exploration Strategy: ε-greedy (with decay if you want to stop exploring)
+  - Approaches: MC, On-policy TD (Sarsa), Off-policy TD (Q-Learning)
+- Q-Value Function Approximation: Update parameters through experience, still exploration vs exploitation.
+  - Approaches are like above, mostly with gradient descent. Also can be incremental and batch
+  - Danger: Deadly Triad
+- The latter two are also called critic methods
+- In all of these cases, policy is implicit and actions are taken (e.g. greedily or ε-greedily) by looking at the learned/calculated value functions
+
+**Notes:**
+
+> I03. Recap of everything so far: the policy was implicit, read off learned or calculated values. Ask which of these methods would handle the pendulum's torque directly.
+>
+> Target: 1 min (estimate, 2026-11-26; session 7.1, running total 4 min). Sources: old P3
+
+## 4. P02 — Direct Policy Parametrization
 
 - State
 
-- π(a∣s,θ)
-
 - Action
 
-- Produce a continuous action directly
-- Learn how often to choose each action
-- Express a simple control rule, or prior knowledge about its form
-- Change probabilities smoothly as preferences change
+- π($𝑎$∣s,θ)
+
+- Directly parameterize the policy (discrete actions; for continuous actions π is a density):$𝜋(𝑎∣𝑠,𝜽)=Pr{𝐴𝑡=𝑎∣𝑆𝑡=𝑠,𝜽𝑡=𝜽}$
+- How to learn $𝜽$?
+- Same idea as before:
+- Define some scalar performance measure $𝐽(𝜽)$
+- Maximize this wrt $𝜽$ - Gradient Ascent:
+- $𝜽𝑡+1=𝜽𝑡+𝛼𝑔̂$
+- Where $𝑔̂≈∇𝐽(𝜽𝑡)$ is a stochastic estimate of the gradient obtained from experience
+- Thus, these methods are commonly called policy-gradient methods
+- They are also called actor methods
+- What if we also learn a value function that judges each choice?
+- Actor-Critic Methods!
 
 **Notes:**
 
-> P02. A corridor with an exit to the right can have a one-line rule even though values vary with distance. A small
-> change in either of two nearly tied Q estimates can flip the greedy action. In games such as rock–paper–scissors,
-> mixing actions can itself be the strategy. S01 gives the single-agent example. Avoid a blanket convergence claim.
+> P02. Write the policy down and improve its parameters directly. For continuous actions π(a | s, θ) is a density, as on the Gaussian slide. ĝ is an estimate of ∇J(θ) from experience; θ is a vector (bold italic). What J is comes later ("How do we measure the performance of a policy?"); here it is only a scalar we want to increase. Actor–critic is built in 8.1.
 >
-> Target: 2 min. Sources: old P4–6 (purpose; the path is drawn natively, see review K44), book §13.1 printed 322–324 / PDF 344–346, Week 6 D17 commitment, policy_gradients D6.
+> Target: 2 min (estimate, 2026-11-26; session 7.1, running total 6 min). Sources: old P4 (notation updated)
 
-## 4. H01 — A controller can be scored by a trial
+## 5. I05 — Why Policy Based RL?
+
+- Advantages:
+  - Effective in high–dimensional or continuous action spaces
+  - Can learn how often to pick actions (i.e. stochastic policies), (so can value-based methods with some drawbacks)
+  - Can benefit directly from demonstrations
+  - Policy subspace can be chosen according to the task (using prior knowledge)
+  - Exploration can directly be controlled
+  - For some problems, policy is easier to approximate than the values
+- Disadvantages:
+  - Can be difficult to “tame” the gradient
+  - Typically converge to a local rather than a global optimum
+  - Evaluating a policy is typically inefficient and high variance
+  - For some problems, policy is harder to approximate than the values
+
+**Notes:**
+
+> I05. A corridor with an exit to the right can have a one-line rule even though its values vary with distance (a policy simpler than its values). A small change in either of two nearly tied Q estimates can flip the greedy action, while action probabilities change smoothly (book p. 324). "Can be difficult to tame the gradient" returns with the sampled episode and in 7.2. Avoid a blanket convergence claim.
+>
+> Target: 2.5 min (estimate, 2026-11-26; session 7.1, running total 8.5 min). Sources: old P6, book §13.1 printed 322–324 / PDF 344–346
+
+## 6. I06 — Comparison
+
+- Value Based (Critic)
+  - Learn the value function
+  - Policy is implicit
+- Policy Based (Actor)
+  - No value function bootstrapping
+  - Learn the policy
+- Actor-Critic
+  - Learn the value function
+  - Use it to judge each action
+  - Learn the policy
+
+- Value Function
+
+- Policy
+
+- Value-Based
+
+- Policy-Based
+
+- Actor
+- Critic
+
+**Notes:**
+
+> I06. Today is the policy-based circle. The overlap, actor–critic, is motivated at the end of 7.2 and built in 8.1.
+>
+> Target: 1 min (estimate, 2026-11-26; session 7.1, running total 9.5 min). Sources: old P5
+
+## 7. H01 — A controller can be scored by a trial
 
 *Image `native:pic:28:Picture 5`*
 
@@ -81,69 +160,86 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 - Question: what observation would let us rank two parameter settings?
 
-- Higher return = shorter traversal time. $𝐽(θ)$: the expected trial return.
+- Higher return = shorter traversal time. $𝐽(𝜽)$: the expected trial return.
+- (Shorter traversal time is equivalent to higher speed which the paper uses)
 
 **Notes:**
 
-> H01. Take negative time as the return for a completed trial under a common protocol. A parameter vector specifies
-> the controller throughout that trial. A noisy trial supplies one estimate. Old P27 attributes the gait study to
-> Kohl and Stone (2004): VERIFY the original attribution and details (D4). Avoid numerical performance claims.
+> H01. Take negative time as the return for a completed trial under a common protocol. A parameter vector specifies the controller throughout that trial. A noisy trial supplies one estimate of J(θ), the expected trial return. Click the videos to play them. Old P27 attributes the gait study to Kohl and Stone (2004): VERIFY the original attribution and details (D4). Avoid numerical performance claims.
 >
 > Equation sources (LaTeX): J(\boldsymbol{\theta})
 >
-> Target: 3 min. Sources: old P27 (both gait videos), P28 (gait-parameter picture, text as the three steps), Kohl and Stone, ICRA 2004, as credited on old P27 (verify, D4).
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 12.5 min). Sources: old P27 (both gait videos), P28 (gait-parameter picture), Kohl and Stone, ICRA 2004, as credited on old P27 (verify, D4)
 
-## 5. H02 — Cross-entropy search over controllers
+## 8. I08 — Why Stochastic Policy?  
 
-- One dot = one controller; filled = top-scoring
+- “rock-paper-scissor-lizard-spock”
 
-- Iteration 1
-
-- Iteration 2
-
-- 1. Sample parameter vectors from a Gaussian
-- 2. Evaluate the sampled controllers
-- 3. Keep the top-scoring fraction
-- 4. Fit the next mean and spread to that fraction
-- Repeat.
-
-- Question: what moved between the two pictures?
-
-- The distribution over candidate controller parameters.
+- Source of uncertainty such as:
+- Other agents (e.g. an adversary)
+- Function approximation or partial observability
+- Consider policies for iterated rock-paper-scissor-lizard-spock
+  - A deterministic policy is easily exploited
+  - A uniform random policy is optimal (i.e., Nash equilibrium)
 
 **Notes:**
 
-> H02. It is the distribution over candidate controller parameters that moved. Later the Gaussian on S03 is a
-> distribution over torques for one controller in one state. P17–20 supply the historical example. VERIFY if
-> discussing Szita and Lőrincz's Tetris result or later evolution strategies (Salimans et al.) (D4); neither claim is
-> needed live.
+> I08. First of two reasons for randomizing: an opponent can exploit a predictable policy. The second, that the agent cannot tell some states apart, is shown by the corridor on "Working Example".
 >
-> Target: 4 min. Sources: old P17–20 (cross-entropy method; population drawing is new, review K44), policy_gradients D9 (steps on the slide).
+> Target: 1 min (estimate, 2026-11-26; session 7.1, running total 13.5 min). Sources: old P7
 
-## 6. H03 — Which parameter change improves the gait?
+## 9. I09 — Why Stochastic Policy?  (hidden)
 
-- One setting perturbed
+*Image `Picture 4`*
 
-- Reference setting
-
-- Question: which data did we use from each run? What else did we collect?
-
-- One number per run. Every run also contains its states, actions and the timing of rewards.
-
-- $∂𝐽(θ)∂𝜃𝑘≈𝐽(θ+𝜀u𝑘)-𝐽(θ)𝜀$
+- Aliased gridworld: The agent cannot differentiate the gray states due to function approximation (or partial observability)
+- Consider features of the following form (for all N, E, S,W)
+- $𝐱𝑠,𝑎=1(wall to N; a = move E)$
+- Compare value–based RL, using an approximate value function
+- $𝑞̂(𝑠,𝑎,𝐰)=𝑓(𝐱(𝑠,𝑎),𝐰)$
+- To policy–based RL, using a parameterized policy
+- $𝜋(𝑎∣𝑠,𝜽)=𝑔(𝐱(𝑠,𝑎),𝜽)$
 
 **Notes:**
 
-> H03. u_k changes coordinate k only; ε is a small perturbation. For all coordinates, one reference setting plus one
-> perturbed setting per coordinate suffices, with repeated runs as needed at each setting. Matched random conditions
-> can reduce comparison noise. Here we compared whole-run returns. Actions, states and the timing of rewards will now
-> let us assign credit within a run. Recognition only.
+> I09. The gray states share the same features, so any function of the features gives them the same action values and the same action probabilities. The function f and g stand for any approximator; x is the feature vector.
 >
-> Equation sources (LaTeX): \frac{\partial J(\boldsymbol{\theta})}{\partial\theta_k}\approx\frac{J(\boldsymbol{\theta}+\epsilon\mathbf{u}_k)-J(\boldsymbol{\theta})}{\epsilon}
->
-> Target: 3 min. Sources: old P24–25 (forward-difference equation, regenerated in course notation), policy_gradients D2 (formula on the slide), D10 (symbols).
+> Timing: not set for the new order. Sources: old P8 (notation updated)
 
-## 7. S01 — When always going right gets you stuck
+## 10. I10 — Why Stochastic Policy?  (hidden)
+
+- Under aliasing, an optimal deterministic policy will either:
+  - move E in both gray states
+  - move W in both gray states
+- Either way, it can get stuck and never reach the money
+- Value–based RL learns a near–deterministic policy (greedy or ε-greedy)
+- So it will traverse the corridor for a long time
+
+*Image `Picture 5`*
+
+**Notes:**
+
+> I10. A deterministic policy picks the same direction in both gray states. From one side it then goes back and forth forever. ε-greedy escapes only by accident.
+>
+> Timing: not set for the new order. Sources: old P9
+
+## 11. I11 — Why Stochastic Policy? (hidden)
+
+*Image `Picture 5`*
+
+- An optimal stochastic policy will randomly move E or W in gray states
+- $𝜋𝜽$(move E ∣ wall to N and S) = 0.5
+- $𝜋𝜽$(move W ∣ wall to N and S) = 0.5
+- It will reach the goal state in a few steps with high probability
+- Policy–based RL can learn the optimal stochastic policy
+
+**Notes:**
+
+> I11. With probability ½ each, the agent leaves the gray states toward the money within a few steps on average. The policy conditions on what it sees ("wall to N and S"), not on the state.
+>
+> Timing: not set for the new order. Sources: old P10
+
+## 12. S01 — Working Example: When always going right gets you stuck
 
 *Image `yaml:pictures.0`*
 
@@ -160,13 +256,26 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 **Notes:**
 
-> S01. Always-right cycles between the first two cells. Always-left stays at the start. A stochastic memoryless policy
-> can produce the required right–left–right sequence. The graph shows expected start return (about −11.6 at the peak)
-> and motivates learning the probability. The book writes v with a subscript. Do not ask for a corridor calculation.
+> S01. Always-right cycles between the first two cells. Always-left stays at the start. A stochastic memoryless policy can produce the required right–left–right sequence. The graph shows the expected start return (about −11.6 at the peak) and motivates learning the probability. The book writes v with a subscript. Do not ask for a corridor calculation; the small example that comes after finite differences is the one we calculate with.
 >
-> Target: 3 min. Sources: book Example 13.1 printed 323 / PDF 345 (both crops), policy_gradients D5.
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 16.5 min). Sources: book Example 13.1 printed 323 / PDF 345 (both crops)
 
-## 8. S02 — Turn action preferences into probabilities
+## 13. I13 — How to parameterize the policy and what to optimize?
+
+- Parametrization brainstorm:
+- For discrete actions
+- For continuous actions
+- Objective brainstorm:
+- Episodic
+- Continuing
+
+**Notes:**
+
+> I13. Two questions organize the next slides: how to write the policy (softmax for discrete actions, Gaussian for continuous ones) and what to optimize (the start-state value, and for continuing tasks the average value or average reward). Collect answers before showing them.
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.1, running total 18.5 min). Sources: instructor slide
+
+## 14. S02 — Discrete Case: Turn action preferences into probabilities
 
 - State
 
@@ -178,24 +287,22 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 - Right or left with equal probability.
 
-- $𝜋(𝑎∣𝑠,θ)=exp ℎ(𝑠,𝑎,θ)𝑏∈𝒜(𝑠)exp ℎ(𝑠,𝑏,θ)$
+- $𝜋(𝑎∣𝑠,𝜽)=exp ℎ(𝑠,𝑎,𝜽)𝑏∈𝒜(𝑠)exp ℎ(𝑠,𝑏,𝜽)$
 
-- For the upcoming fork: right preference $𝜃$ and left preference 0 in every state.
+- For the corridor: right preference $𝜃$ and left preference 0 in every state.
 - $𝜋(right∣𝑠,𝜃)=𝑒𝜃1+𝑒𝜃$
 
 - Question: what does the agent do at $𝜃=0$?
 
 **Notes:**
 
-> S02. At θ = 0 it samples right or left with equal probability. Increasing θ makes right more likely. A preference
-> specifies relative likelihood; its units differ from expected return. The shared preference is sufficient to favor
-> right at all three fork states.
+> S02. At θ = 0 it samples right or left with equal probability. Increasing θ makes right more likely. A preference specifies relative likelihood; its units differ from expected return. The same form, with up and down, is used in the small example.
 >
-> Equation sources (LaTeX): \pi(a\mid s,\boldsymbol{\theta})=\frac{\exp\ h(s,a,\boldsymbol{\theta})}{\sum_{b\in\mathcal{A}(s)}\exp\ h(s,b,\boldsymbol{\theta})} | \theta | \pi(\text{right}\mid s,\theta)=\frac{e^{\theta}}{1+e^{\theta}} | \theta=0
+> Equation sources (LaTeX): \pi(a\mid s,\boldsymbol{\theta})=\frac{\exp\ h(s,a,\boldsymbol{\theta})}{\sum_{b\in\mathcal{A}(s)}\exp\ h(s,b,\boldsymbol{\theta})} | \pi(\text{right}\mid s,\theta)=\frac{e^{\theta}}{1+e^{\theta}} | \theta=0
 >
-> Target: 3 min. Sources: old P13–14 (discrete policy; "discreet" and f corrected), Deep PG P8 (output sketch), book eq. 13.2.
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 21.5 min). Sources: old P13–14 (discrete policy), Deep PG P8 (output sketch), book eq. 13.2
 
-## 9. S03 — A distribution over pendulum torques
+## 15. S03 — Continuous case: A distribution over pendulum torques
 
 *Diagram `native:fig:group`:*
 
@@ -212,195 +319,400 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 - Question: which controller tries torques farther from its mean more often?
 
-- μ(s,θ) is the mean of the action distribution; Week 5 wrote μπ(s) for the state distribution.
+- μ(s,θ) is the mean of the action distribution; We used μπ(s) for the state distribution in the function approximation slide deck.
 
-- $𝜋(𝑎∣𝑠,θ)=1𝜎(𝑠,θ)2𝜋 exp-(𝑎-𝜇(𝑠,θ))22𝜎(𝑠,θ)2$
+- $𝜋(𝑎∣𝑠,𝜽)=1𝜎(𝑠,𝜽)2𝜋 exp−(𝑎−𝜇(𝑠,𝜽))22𝜎(𝑠,𝜽)2$
 
 **Notes:**
 
-> S03. The wider density. Sample one torque at each decision. The mean depends on angle and angular velocity. A wider
-> density increases spread. The mean μ here differs from the policy-dependent state distribution μ^π(s) used in Week 5
-> (D3). Use an idealized real-valued commanded torque. D03 uses a fixed spread and linear mean.
+> S03. The wider density. Sample one torque at each decision. The mean depends on angle and angular velocity. The mean μ here differs from the state distribution μ^π(s) of the function-approximation deck (Week 5). Use an idealized real-valued commanded torque. The Gaussian score slide uses a fixed spread and a linear mean.
 >
 > Equation sources (LaTeX): \pi(a\mid s,\boldsymbol{\theta})=\frac{1}{\sigma(s,\boldsymbol{\theta})\sqrt{2\pi}}\ \exp\left[-\frac{(a-\mu(s,\boldsymbol{\theta}))^2}{2\sigma(s,\boldsymbol{\theta})^2}\right]
 >
-> Target: 3 min. Sources: old P15 (density equation, regenerated; densities drawn natively), P41 (pendulum), book §13.7 printed 335–337 / PDF 357–359, policy_gradients D3, D16.
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 24.5 min). Sources: old P15 (density equation; densities drawn natively), P41 (pendulum), book §13.7 printed 335–337 / PDF 357–359
 
-## 10. D01 — What changes when the policy changes?
+## 16. I16 — How do we measure the performance of a policy?
+
+- Note: You can incorporate the discount factor. You can also use the per time-step versions in episodic environments.
+
+- The answer none of us saw coming: The expected return (i.e. the value)
+- Episodic environments: Value of the start state
+- $𝐽0(𝜽)=𝑣𝜋𝜽(𝑠0)=𝔼𝜋𝜽[𝐺0]$
+- Continuing environments: Average value (or average reward per time-step)
+- $𝐽av(𝜽)=𝑠𝜇𝜋𝜽(𝑠)𝑣𝜋𝜽(𝑠) ,  𝐽ar(𝜽)=𝑠𝜇𝜋𝜽(𝑠)𝑎𝜋(𝑎∣𝑠,𝜽)ℛ(𝑠,𝑎)$
+- Where $𝜇𝜋𝜽(𝑠)$is the stationary distribution of states when following $𝜋𝜽$ (if ergodic)
+- How to optimize?
+
+**Notes:**
+
+> I16. The objective. The derivation that follows uses the first one, J_0: the expected discounted return from the start state. The two continuing objectives are for context (average reward: Week 3). G_0 already contains the discount. The stationary distribution μ^π assumes the chain settles under the policy.
+>
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 27.5 min). Sources: old P16 (𝔼[V_0] → 𝔼[G_0], notation updated)
+
+## 17. I17 — Gradient Free: Cross-entropy search over controllers (aka CEM)
+
+- Dimensions are policy parameters
+- One dot = one controller, filled = top-scoring
+
+- Iteration 1
+
+- Iteration 2
+
+- 1. Sample parameter vectors from a Gaussian
+- 2. Evaluate the sampled controllers
+- 3. Keep the top-scoring fraction
+- 4. Fit the next mean and spread to that fraction
+- Repeat.
+
+- Question: what moved between the two pictures?
+
+- The distribution over candidate controller parameters.
+
+- There are many variations of this idea
+
+**Notes:**
+
+> I17. It is the distribution over candidate controller parameters that moved. The Gaussian on the pendulum slide is different: a distribution over torques for one controller in one state. VERIFY if discussing Szita and Lőrincz's Tetris result or later evolution strategies (Salimans et al.) (D4); neither claim is needed live.
+>
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 30.5 min). Sources: old P17–20 (population drawing is new), policy_gradients D9
+
+## 18. I18 — How to calculate the gradient?
+
+- We had the following in the value function approximation
+- $Δ𝐰𝑡=𝛼𝑣𝜋(𝑆𝑡)−𝑣̂(𝑆𝑡,𝐰𝑡)∇𝐰𝑣̂(𝑆𝑡,𝐰𝑡)$
+- We have this for policy gradient methods
+- $Δ𝜽=𝛼∇𝜽𝐽(𝜽)$
+- What could be some issues?
+- The policy gradient term is not immediately obvious to calculate
+- Gradient ascent is not immediately obvious for a sequential problem
+- The same policy gradient theorem applies across settings; the objective determines the state weighting and the action value
+
+**Notes:**
+
+> I18. Last bullet (R10): for a start state the gradient weights states by discounted visits; for the continuing objectives by the stationary distribution, and J_av = J_ar/(1 − γ) when the chain starts in stationarity, so those two gradients differ by a constant. In value approximation the target told us the error to reduce. Here there is no target, only a number to increase, and changing θ changes both the actions and the states we visit. That is why the gradient is not obvious; the trajectory slides resolve it.
+>
+> Target: 1.5 min (estimate, 2026-11-26; session 7.1, running total 32 min). Sources: old P22 (notation updated)
+
+## 19. I19 — Policy Gradient Methods
+
+*Image `Picture 3`*
+
+**Notes:**
+
+> I19. Roadmap: finite differences first (the environment and the policy are a black box), then likelihood-ratio methods, which look inside the episode.
+>
+> Target: 0.5 min (estimate, 2026-11-26; session 7.1, running total 32.5 min). Sources: old P23
+
+## 20. I20 — Finite Differencing: Which parameter change improves the gait?
+
+- One setting perturbed
+
+- Reference setting
+
+- Question: which data did we use from each run? What else did we collect?
+
+- One number per run. Every run also contains its states, actions and the timing of rewards.
+
+- Finite-Difference Blackbox Method
+
+- $𝜕𝐽(𝜽)𝜕𝜃𝑘≈𝐽(𝜽+𝜀𝐮𝑘)−𝐽(𝜽)𝜀$
+
+**Notes:**
+
+> I20. u_k changes coordinate k only; ε is a small perturbation. For all coordinates, one reference setting plus one perturbed setting per coordinate suffices, with repeated runs as needed at each setting. Matched random conditions can reduce comparison noise. Here we compared whole-run returns. Actions, states and the timing of rewards will now let us assign credit within a run. Recognition only.
+>
+> Equation sources (LaTeX): \frac{\partial J(\boldsymbol{\theta})}{\partial\theta_k}\approx\frac{J(\boldsymbol{\theta}+\epsilon\mathbf{u}_k)-J(\boldsymbol{\theta})}{\epsilon}
+>
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 35.5 min). Sources: old P24–25 (forward-difference equation), policy_gradients D2, D10
+
+## 21. E1 — A small example we can solve exactly
 
 - Start
 
-- Upper
+- High
 
-- Lower
+- Low
 
-- right: 2
+- End
 
-- left: 2
+- End
 
-- right: 4
+- End
 
-- left: 2
+- End
 
-- right: 2
+- up, +2
 
-- left: 0
+- down, +2
 
-- Question: if the policy chooses right more often, which observations in our training data change?
+- up, +4
 
-- $𝐽(θ)=𝑣𝜋θ(𝑠0)=𝔼𝜋θ[𝐺0]$
-- $𝐺0=𝑡=0𝑇-1𝛾𝑡𝑅𝑡+1$
-- $𝛾=12$
+- down, +2
 
-**Notes:**
+- up, +2
 
-> D01. Both action frequencies and visits to upper/lower change. The numbers printed on the branches stay fixed. Filled
-> dots are terminal. We need the derivative of expected return with respect to the policy parameters. First examine the
-> last decision in isolation.
->
-> Equation sources (LaTeX): J(\boldsymbol{\theta})=v^{\pi_{\boldsymbol{\theta}}}(s_0)=\mathbb{E}_{\pi_{\boldsymbol{\theta}}}[G_0] | G_0=\sum_{t=0}^{T-1}\gamma^tR_{t+1} | \gamma=\frac{1}{2}
->
-> Target: 3 min. Sources: old P16 (episodic start value, 𝔼[V_0] → 𝔼[G_0]), P21–22 (ascent; why is the gradient harder?), fork: ChatGPT proposal, check_policy_gradients_claude.py §9, policy_gradients D5.
+- down, 0
 
-## 11. D02a — One decision gives a gradient we can check
+- Two decisions, then the episode ends
+- Two actions in every state: up and down
+- Each arrow: the action and its reward. No randomness in the environment
+- We use $𝛾=1$ for the numbers, until the last slide of this example
+- As in the corridor, the states look the same to the policy: one preference $𝜃$ for up, 0 for down, everywhere
+- Write $𝑝$ for the probability of up:
+- $𝑝=𝜋(up∣𝑠,𝜃)=𝑒𝜃1+𝑒𝜃$
 
-- Upper
+- Question: which policy is best? What will a gradient method have to do to $𝜃$?
 
-- right: 4
-
-- left: 2
-
-- $𝐽(𝜃)=𝑎𝜋(𝑎∣upper,𝜃)ℛ(𝑎)$
-- $∇𝜋(𝑎∣𝑠,𝜃)=𝜋(𝑎∣𝑠,𝜃)∇log 𝜋(𝑎∣𝑠,𝜃)$
-
-- $∇𝐽(𝜃)=𝔼𝜋ℛ(𝐴0)∇log 𝜋(𝐴0∣upper,𝜃)$
-
-- The gradient of the log probability, $∇log 𝜋(𝑎∣𝑠,𝜃)$, is the score.
+- Up is better in every state, so $𝑝→1$: increase $𝜃$.
 
 **Notes:**
 
-> D02a. The first J on this slide starts at upper. Expand the two-action sum, differentiate the probabilities and use
-> the log derivative to turn the result into an expectation under the sampling policy. Positive movement along a nonzero
-> score increases the sampled action's log probability locally. The book also calls this the "eligibility vector."
-> Return to the original start-state objective on D04.
+> E1. Introduces the example used through the derivation. Why we want it: finite differences treated each run as one number; here we can list every possible episode, so every result can be checked exactly. Purpose of each part: two decisions, so that a later reward can depend on an earlier action; one shared parameter, so that the gradient is one number. The same kind of preference as in the corridor's softmax. Discount: the formulas keep γ throughout; the numbers use γ = 1 until the last slide of the example, which uses γ = ½. p is local to this example.
 >
-> Equation sources (LaTeX): J(\theta)=\sum_a\pi(a\mid\text{upper},\theta)\mathcal{R}(a) | \nabla\pi(a\mid s,\theta)=\pi(a\mid s,\theta)\nabla\log\ \pi(a\mid s,\theta) | \nabla J(\theta)=\mathbb{E}_{\pi}\left[\mathcal{R}(A_0)\nabla\log\ \pi(A_0\mid\text{upper},\theta)\right] | \nabla\log\ \pi(a\mid s,\theta)
+> Equation sources (LaTeX): \gamma=1 | p=\pi(\text{up}\mid s,\theta)=\frac{e^{\theta}}{1+e^{\theta}} | p\rightarrow1
 >
-> Target: 4 min. Sources: old P33–34 (one-step derivation; "weakly depends on θ" line removed), book printed 327–328, review C05.
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 38.5 min). Sources: instructor-approved order, 2026-11-24
 
-## 12. D02b — Check the score before trusting a sample
+## 22. E2 — What is this policy worth?
 
-| Upper action | Probability | Score | Reward × score |
-| --- | --- | --- | --- |
-| Right | ½ | +½ |  |
-| Left | ½ | −½ |  |
+| Episode | Probability | G0 |
+| --- | --- | --- |
+| up, up |  |  |
+| up, down |  |  |
+| down, up |  |  |
+| down, down |  |  |
 
-| Upper action | Probability | Score | Reward × score |
-| --- | --- | --- | --- |
-| Right | ½ | +½ | 2 |
-| Left | ½ | −½ | −1 |
+| Episode | Probability | G0 |
+| --- | --- | --- |
+| up, up | p2 | 2 + 4 = 6 |
+| up, down | p(1−p) | 2 + 2 = 4 |
+| down, up | (1−p)p | 2 + 2 = 4 |
+| down, down | (1−p)2 | 2 + 0 = 2 |
 
-- $log 𝜋(right)=𝜃-log(1+𝑒𝜃),  log 𝜋(left)=-log(1+𝑒𝜃)$
+- The objective is the expected return from Start: probability × return, summed over the episodes.
 
-- $scores:  1-𝜋(right)  and  -𝜋(right)$
+- $𝐽(𝜃)=6𝑝2+4𝑝(1−𝑝)+4(1−𝑝)𝑝+2(1−𝑝)2=2+4𝑝$
 
-- At $𝜃=0$: fill in the last column, then average it.
-
-- Average = ½. Direct check: expected reward $2+2𝜋(right)$, derivative at 0: $2(12)(12)=12$.
+- $𝑑𝑝𝑑𝜃=𝑝(1−𝑝), ∇𝐽(𝜃)=4𝑝(1−𝑝), at 𝜃=0:  ∇𝐽=1$
 
 **Notes:**
 
-> D02b. Keep the binary policy from S02 in view. Average of the last column = ½. Direct check: expected reward is
-> 2 + 2π(right), whose derivative at zero is 2(½)(½) = ½. A left sample favors left even though right is better; the
-> right contribution is larger on average. Use this same table again in B05.
+> E2. Connects to "How do we measure the performance of a policy?": J is the value of the start state. Give students time to fill in the table. γ = 1, so G_0 is the plain sum of the two rewards. The gradient at θ = 0 is 1: remember this number, every estimator that follows should average to it. We could do this only because we know the environment and can list all episodes. dp/dθ = p(1 − p) follows from differentiating e^θ/(1 + e^θ).
 >
-> Equation sources (LaTeX): \log\ \pi(\text{right})=\theta-\log(1+e^{\theta}),\qquad\log\ \pi(\text{left})=-\log(1+e^{\theta}) | \text{scores:}\ \ 1-\pi(\text{right})\ \ \text{and}\ \ -\pi(\text{right}) | \theta=0 | 2+2\pi(\text{right}) | 2(\frac{1}{2})(\frac{1}{2})=\frac{1}{2}
+> Equation sources (LaTeX): J(\theta)=6p^2+4p(1-p)+4(1-p)p+2(1-p)^2=2+4p | \frac{dp}{d\theta}=p(1-p),\quad\nabla J(\theta)=4p(1-p),\quad\text{at}\ \theta=0:\ \ \nabla J=1
 >
-> Target: 3 min. Sources: constructed (check_policy_gradients_claude.py §9; review C05).
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 41.5 min). Sources: check_policy_gradients_claude.py §10
 
-## 13. D03 — What does the torque score change?
+## 23. I21 — PG for One-Step MDP
 
-- mean
+- Likelihood ratio
 
-- sampled torque
+- One-Step MDP:
+- Start in state $𝑠∼Pr{𝑆0=𝑠}$
+- Terminate after one time-step with reward $𝑅1$
+- Let’s try taking the derivative of $𝐽(𝜽)$ for a one-step MDP:
+- $𝐽(𝜽)=𝔼𝜋𝜽[𝑅1]=𝑠Pr{𝑆0=𝑠}𝑎𝜋(𝑎∣𝑠,𝜽)ℛ(𝑠,𝑎)∇𝜽𝐽(𝜽)=𝑠Pr{𝑆0=𝑠}𝑎∇𝜽𝜋(𝑎∣𝑠,𝜽)ℛ(𝑠,𝑎)=𝑠Pr{𝑆0=𝑠}𝑎𝜋(𝑎∣𝑠,𝜽)∇𝜽ln 𝜋(𝑎∣𝑠,𝜽)ℛ(𝑠,𝑎)=𝔼𝜋𝜽∇𝜽ln 𝜋(𝐴0∣𝑆0,𝜽) 𝑅1$
 
-- Suppose the weight on this score is positive. Which way does the mean move at this state?
+- $∇𝑥ln 𝑓(𝑥)=∇𝑥𝑓(𝑥)𝑓(𝑥)$
 
-- Toward the sampled torque.
-
-- $𝜇(𝑠,θ)=θ⊤x(𝑠), 𝜎 fixed$
-
-- $∇log 𝜋(𝑎∣𝑠,θ)=𝑎-𝜇(𝑠,θ)𝜎2 x(𝑠)$
+- Note:
+- The start-state distribution does not depend on $𝜽$
 
 **Notes:**
 
-> D03. Toward the sampled torque. Differentiating the quadratic log-density with respect to its mean gives (a − μ)/σ²;
-> differentiating the mean supplies the features. Hold σ fixed here. No pendulum arithmetic.
+> I21. One decision only. Line 2 differentiates the probabilities; line 3 uses the identity on the right to bring back π(a | s, θ), so that line 4 is an expectation we can sample. ℛ(s, a) is the expected reward; the last line uses the sampled R_1. The start-state distribution does not depend on θ. In longer problems the visited states do depend on θ; the trajectory slides deal with that.
 >
-> Equation sources (LaTeX): \mu(s,\boldsymbol{\theta})=\boldsymbol{\theta}^{\top}\mathbf{x}(s),\quad\sigma\ \text{fixed} | \nabla\log\ \pi(a\mid s,\boldsymbol{\theta})=\frac{a-\mu(s,\boldsymbol{\theta})}{\sigma^2}\ \mathbf{x}(s)
->
-> Target: 2 min. Sources: old P37 (Gaussian score, mean parameters only), policy_gradients D13.
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 44.5 min). Sources: old P33 (its "weakly depends" line corrected, notation updated)
 
-## 14. D04a — What is the probability of this episode?
+## 24. I22 — Score Function
+
+- $∇𝜽𝐽(𝜽)=𝔼𝜋𝜽∇𝜽ln 𝜋(𝐴0∣𝑆0,𝜽) 𝑅1$
+- $∇𝜽ln 𝜋(𝑎∣𝑠,𝜽)$ is called the score function (or score), also the eligibility vector or characteristic eligibility
+- (Analogy from SL: This is the quantity you follow to maximize your log likelihood)
+- We are going to see this a lot from now on
+- Main Observations:
+- Expectation: Estimate with samples! (i.e. by taking actions, following the policy)
+- Model-free: No need for a model, including the stationary distribution
+- Caveat: Single step
+
+**Notes:**
+
+> I22. Use "score" from here on; the book says eligibility vector. "Log likelihood" in the supervised-learning analogy is the usual name; the logarithm is ln. The caveat, single step, is removed by the trajectory slides.
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.1, running total 46.5 min). Sources: old P34, book printed 327–328 / PDF 349–350
+
+## 25. I24 — Linear Softmax Policy Score Function
+
+- $𝜋(𝑎∣𝑠,𝜽)=𝑒𝜽⊤𝐱(𝑠,𝑎)𝑏𝑒𝜽⊤𝐱(𝑠,𝑏)$
+- $∇𝜽ln 𝜋(𝑎∣𝑠,𝜽)=𝐱(𝑠,𝑎)−𝑏𝜋(𝑏∣𝑠,𝜽)𝐱(𝑠,𝑏)=𝐱(𝑠,𝑎)−𝔼𝜋𝜽[𝐱(𝑠,·)]$
+
+**Notes:**
+
+> I24. The feature of the action taken minus the average feature under the policy. The next slide applies it to the example. Derivation: ln π = θᵀx(s, a) − ln Σ_b exp(θᵀx(s, b)); differentiate.
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.1, running total 48.5 min). Sources: old P36, book eq. 13.9 printed 329 / PDF 351
+
+## 26. E3a — The score in our example
+
+- +½ and −½. Each step makes the action that was taken more likely.
+
+- Our policy is a linear softmax with one feature:
+- $𝑥(𝑠,up)=1,  𝑥(𝑠,down)=0$
+- The feature of the action taken, minus the average feature under the policy:
+
+- $∇ln 𝜋(up∣𝑠,𝜃)=1−𝑝$
+- $∇ln 𝜋(down∣𝑠,𝜃)=0−𝑝=−𝑝$
+
+- Question: at $𝜃=0$, what are the two scores? What does a step along each one do to $𝑝$?
+
+**Notes:**
+
+> E3a. The average feature is 1·p + 0·(1 − p) = p. Direct derivative as a check: ln π(up) = θ − ln(1 + e^θ), derivative 1 − e^θ/(1 + e^θ) = 1 − p; ln π(down) = −ln(1 + e^θ), derivative −p.
+>
+> Equation sources (LaTeX): x(s,\text{up})=1,\qquad x(s,\text{down})=0 | \nabla\ln\ \pi(\text{up}\mid s,\theta)=1-p | \nabla\ln\ \pi(\text{down}\mid s,\theta)=0-p=-p | \theta=0
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.1, running total 50.5 min). Sources: linear softmax score slide
+
+## 27. E3b — One decision: check the gradient by hand
+
+| Action in High | Probability | Reward | Score | Reward × score |
+| --- | --- | --- | --- | --- |
+| up | ½ | 4 | +½ |  |
+| down | ½ | 2 | −½ |  |
+
+| Action in High | Probability | Reward | Score | Reward × score |
+| --- | --- | --- | --- | --- |
+| up | ½ | 4 | +½ | 2 |
+| down | ½ | 2 | −½ | −1 |
+
+- One sample gives 2 or −1. Neither is the gradient; their average is. Both rewards are positive, so each sample pushes toward the action that was taken.
+
+- Suppose the episode starts in High, so only the last decision is left. $𝜃=0$
+
+- $∇𝐽(𝜃)=𝑎𝜋(𝑎) ℛ(𝑎) ∇ln 𝜋(𝑎)=𝑝·4(1−𝑝)+(1−𝑝)·2(−𝑝)=2𝑝(1−𝑝)$
+
+- $𝑝=12: 12(2)+12(−1)=12$
+
+**Notes:**
+
+> E3b. Here J is the value of starting in High: 4p + 2(1 − p) = 2 + 2p, whose derivative 2p(1 − p) agrees. Sampling down, the worse action, makes it more likely; the update is right only on average, because up's push is larger. With one decision left there is no later reward, so γ plays no role.
+>
+> Equation sources (LaTeX): \theta=0 | \nabla J(\theta)=\sum_a\pi(a)\ \mathcal{R}(a)\ \nabla\ln\ \pi(a)=p\cdot4(1-p)+(1-p)\cdot2(-p)=2p(1-p) | p=\frac{1}{2}:\quad\frac{1}{2}(2)+\frac{1}{2}(-1)=\frac{1}{2}
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.1, running total 52.5 min). Sources: check_policy_gradients_claude.py §10
+
+## 28. I25 — Gaussian Policy Score Function
+
+- Question: suppose the weight on this score is positive. Which way does the mean move at this state?
+
+- Toward the sampled action.
+
+- $𝜋(𝑎∣𝑠,𝜽)=1𝜎2𝜋𝑒−(𝑎−𝜽⊤𝐱(𝑠))22𝜎2$
+- $∇𝜽ln 𝜋(𝑎∣𝑠,𝜽)=(𝑎−𝜽⊤𝐱(𝑠)) 𝐱(𝑠)𝜎2$
+
+**Notes:**
+
+> I25. Fixed spread, mean linear in the features. Differentiating the quadratic log-density with respect to its mean gives (a − mean)/σ²; differentiating the mean gives the features. With positive weight the mean moves toward the sampled action; with negative weight, away from it. Old exam practice: derive the score of an unfamiliar distribution in the same way (Spring 2025 MT2 used a Poisson policy).
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.1, running total 54.5 min). Sources: old P37, book §13.7; exams/spring25/mt2 Q1
+
+## 29. E5a — How likely is a trajectory?
 
 - Start
 
-- Upper
+- High
 
-- Lower
+- Low
 
-- right: 2
+- End
 
-- left: 2
+- End
 
-- right: 4
+- End
 
-- left: 2
+- End
 
-- right: 2
+- up, +2
 
-- left: 0
+- down, +2
 
-- One path: start → right → upper → left → terminal
+- up, +4
 
-- Question: which factors change directly when we change the policy parameters?
+- down, +2
 
-- τ is an episode (trajectory) here; Week 6 used τ for the Polyak averaging rate.
+- up, +2
 
-- $Pr{𝜏∣θ}=Pr{𝑆0=𝑠0}𝑡=0𝑇-1𝜋(𝑎𝑡∣𝑠𝑡,θ) ℳ(𝑠𝑡,𝑎𝑡,𝑟𝑡+1,𝑠𝑡+1)$
+- down, 0
 
-- Only the policy factors $𝜋(𝑎𝑡∣𝑠𝑡,θ)$.
+- Question: which of these factors contain the policy parameters?
 
-**Notes:**
+- τ is a trajectory here; DQN slide deck used τ for the Polyak averaging rate.
 
-> D04a. τ is a realized episode; its entries are the lower-case values in this expression. Here τ means trajectory; in
-> Week 6 it denoted the Polyak update rate. The fixed start and environment dynamics do not depend on the parameters.
-> Their probabilities still influence which paths we observe. A finite, differentiable policy with fixed support
-> suffices for this board example.
->
-> Equation sources (LaTeX): \Pr\{\tau\mid\boldsymbol{\theta}\}=\Pr\{S_0=s_0\}\prod_{t=0}^{T-1}\pi(a_t\mid s_t,\boldsymbol{\theta})\ \mathcal{M}(s_t,a_t,r_{t+1},s_{t+1}) | \pi(a_t\mid s_t,\boldsymbol{\theta})
->
-> Target: 4 min. Sources: old P40 (board-derivation slot), CS285 L5 pp. 5–6; CS224R L3 pp. 9–10, policy_gradients D3.
+- A trajectory $𝜏$: a sequence of states, actions and rewards.
+- $Pr{𝜏∣𝜽}=Pr{𝑠0}𝑡=0𝑇−1𝜋(𝑎𝑡∣𝑠𝑡,𝜽) ℳ(𝑠𝑡,𝑎𝑡,𝑟𝑡+1,𝑠𝑡+1)$
+- $ℳ$: the probability of the reward and the next state. In our example it is 1 at every step.
 
-## 15. D04b — Differentiate the path likelihood
+- Start, up, +2, High, down, +2:
+- $1·𝑝·1·(1−𝑝)·1=𝑝(1−𝑝)$
 
-- Expected return = sum over paths of probability × return.
-
-- $∇𝐽(θ)=𝜏𝐺0(𝜏) Pr{𝜏∣θ} ∇log Pr{𝜏∣θ}$
-
-- $=𝔼𝜋θ𝐺0𝑡=0𝑇-1∇log 𝜋(𝐴𝑡∣𝑆𝑡,θ)$
+- Only $𝜋$. $ℳ$ does not depend on $𝜽$.
 
 **Notes:**
 
-> D04b. G_0(τ) is the realized discounted return. Apply the one-decision identity to a whole path. The log of D04a's
-> product is a sum. The parameter-independent factors drop out of the derivative. Sampling episodes handles the
-> distribution of visited states.
+> E5a. τ is a trajectory: it need not be a complete episode. Why we want this: J(θ) is a sum over episodes of probability × return, and only the probability depends on θ. The factors of the example are the start (1), the two policy factors and the two model factors (1, because the rewards and transitions are deterministic). With random rewards ℳ carries their probabilities, still free of θ, so nothing changes in the derivation. τ was the Polyak averaging rate in the DQN deck.
 >
-> Equation sources (LaTeX): \nabla J(\boldsymbol{\theta})=\sum_{\tau}G_0(\tau)\ \Pr\{\tau\mid\boldsymbol{\theta}\}\ \nabla\log\ \Pr\{\tau\mid\boldsymbol{\theta}\} | =\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[G_0\sum_{t=0}^{T-1}\nabla\log\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right]
+> Equation sources (LaTeX): \Pr\{\tau\mid\boldsymbol{\theta}\}=\Pr\{s_0\}\prod_{t=0}^{T-1}\pi(a_t\mid s_t,\boldsymbol{\theta})\ \mathcal{M}(s_t,a_t,r_{t+1},s_{t+1}) | 1\cdot p\cdot1\cdot(1-p)\cdot1=p(1-p)
 >
-> Target: 3 min. Sources: old P40 (board derivation, now on slides), CS285 L5 pp. 5–6; CS224R L3 pp. 9–10.
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 57.5 min). Sources: ℳ with rewards in τ (policy_gradients D26), E2 table
 
-## 16. D05a — Which reward can the second action influence?
+## 30. E5b — Differentiate the objective over episodes
+
+- $𝐽(𝜽)=𝜏Pr{𝜏∣𝜽} 𝐺0(𝜏) ,  𝐺0(𝜏)=𝑡𝛾𝑡𝑟𝑡+1  (no 𝜽 here)$
+
+- $∇𝐽(𝜽)=𝜏Pr{𝜏∣𝜽} ∇ln Pr{𝜏∣𝜽} 𝐺0(𝜏)$
+
+- $∇ln Pr{𝜏∣𝜽}=∇ln Pr{𝑠0}+𝑡∇ln 𝜋(𝑎𝑡∣𝑠𝑡,𝜽)+𝑡∇ln ℳ(𝑠𝑡,𝑎𝑡,𝑟𝑡+1,𝑠𝑡+1)$
+- $=0+𝑡∇ln 𝜋(𝑎𝑡∣𝑠𝑡,𝜽)+0$
+
+- $∇𝐽(𝜽)=𝔼𝜋𝜽𝐺0𝑡=0𝑇−1∇ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
+
+**Notes:**
+
+> E5b. Same identity as the one-step case, applied to a whole episode. The sum is over complete episodes. The return contains γ but not θ, so only the probability is differentiated. The logarithm turns the product into a sum, and the start and the dynamics drop out: that is why no model is needed.
+>
+> Equation sources (LaTeX): J(\boldsymbol{\theta})=\sum_{\tau}\Pr\{\tau\mid\boldsymbol{\theta}\}\ G_0(\tau),\qquad G_0(\tau)=\sum_t\gamma^tr_{t+1} | \nabla J(\boldsymbol{\theta})=\sum_{\tau}\Pr\{\tau\mid\boldsymbol{\theta}\}\ \nabla\ln\ \Pr\{\tau\mid\boldsymbol{\theta}\}\ G_0(\tau) | \nabla\ln\ \Pr\{\tau\mid\boldsymbol{\theta}\}=\nabla\ln\ \Pr\{s_0\}+\sum_t\nabla\ln\ \pi(a_t\mid s_t,\boldsymbol{\theta})+\sum_t\nabla\ln\ \mathcal{M}(s_t,a_t,r_{t+1},s_{t+1}) | =0+\sum_t\nabla\ln\ \pi(a_t\mid s_t,\boldsymbol{\theta})+0 | \nabla J(\boldsymbol{\theta})=\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[G_0\sum_{t=0}^{T-1}\nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right]
+>
+> Target: 3 min (estimate, 2026-11-26; session 7.1, running total 60.5 min). Sources: CS285 L5 pp. 5–6; CS224R L3 pp. 9–10
+
+## 31. E5c — Check it on the four episodes
+
+| Episode | Probability | G0 | Sum of the two scores | G0 × sum of scores |
+| --- | --- | --- | --- | --- |
+| up, up | ¼ | 6 |  |  |
+| up, down | ¼ | 4 |  |  |
+| down, up | ¼ | 4 |  |  |
+| down, down | ¼ | 2 |  |  |
+
+| Episode | Probability | G0 | Sum of the two scores | G0 × sum of scores |
+| --- | --- | --- | --- | --- |
+| up, up | ¼ | 6 | ½ + ½ = 1 | 6 |
+| up, down | ¼ | 4 | ½ − ½ = 0 | 0 |
+| down, up | ¼ | 4 | −½ + ½ = 0 | 0 |
+| down, down | ¼ | 2 | −½ − ½ = −1 | −2 |
+
+- $𝜃=0, 𝛾=1$: the scores are +½ for up and −½ for down. Fill in the last two columns.
+
+- $14(6+0+0−2)=1$
+
+**Notes:**
+
+> E5c. The mean is 1, the gradient found on "What is this policy worth?". With the full return, no single episode gives 1.
+>
+> Equation sources (LaTeX): \theta=0,\ \gamma=1 | \frac{1}{4}(6+0+0-2)=1
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.1, running total 62.5 min). Suggested end of the first session of the week. Sources: check_policy_gradients_claude.py §10
+
+## 32. E6a — Which rewards can an action influence?
 
 - A0
 
@@ -410,24 +722,23 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 - R2
 
-- The last action's full-return term:
-- $(𝑅1+𝛾𝑅2) ∇log 𝜋(𝐴1∣𝑆1,θ)$
-- Question: which reward has already been received?
+- The second action's term in the estimate:
+- $(𝑅1+𝛾𝑅2) ∇ln 𝜋(𝐴1∣𝑆1,𝜃)$
 
-- $𝑅1$. Its mean contribution at the upper branch, $𝜃=0$:
-- $212(+12)+12(-12)=0$
+- Question: which of these rewards was already received when $𝐴1$ was chosen?
+
+- $𝑅1$, which is 2. At $𝜃=0$ its part averages to $212(12)+12(−12)=0$. Drop it and keep the reward-to-go.
+- What remains for the second action: $𝛾𝑅2 ∇ln 𝜋(𝐴1∣𝑆1,𝜃)=𝛾𝐺1 ∇ln 𝜋(𝐴1∣𝑆1,𝜃)$, the reward-to-go with its γ.
 
 **Notes:**
 
-> D05a. Condition on the history immediately before A_1. The earlier reward is then fixed. The current action still
-> follows the policy, whose score averages to zero. This removes the earlier reward in expectation; individual
-> score-weighted samples change.
+> E6a. Given the history before A_1, the earlier reward is fixed and the score averages to zero, so the product averages to zero. It is the average that vanishes, not each sample. After R_1 drops, the weight is γR_2 = γG_1, which is where the next slide's outer γ^t comes from. The general formula, with its γ's, is on the next slide; R_1 drops whatever γ is.
 >
-> Equation sources (LaTeX): (R_1+\gamma R_2)\ \nabla\log\ \pi(A_1\mid S_1,\boldsymbol{\theta}) | R_1 | \theta=0 | 2\left[\frac{1}{2}(+\frac{1}{2})+\frac{1}{2}(-\frac{1}{2})\right]=0
+> Equation sources (LaTeX): (R_1+\gamma R_2)\ \nabla\ln\ \pi(A_1\mid S_1,\theta) | A_1 | R_1 | \theta=0 | 2\left[\frac{1}{2}(\frac{1}{2})+\frac{1}{2}(-\frac{1}{2})\right]=0
 >
-> Target: 4 min. Sources: CS285 L5 p. 18 (causality); CS224R L3 p. 14, policy_gradients D5 (fork).
+> Target: 3 min (estimate, 2026-11-26; session 7.2, running total 3 min). Suggested start of the second session of the week. Sources: CS285 L5 p. 18; CS224R L3 p. 14
 
-## 17. D05b — Assign each action its reward-to-go
+## 33. D05b — Assign each action its reward-to-go
 
 - rewards before decision t
 
@@ -435,205 +746,258 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 - Question: where did the outer factor come from?
 
-- $𝐺𝑡=𝑘=𝑡𝑇-1𝛾𝑘-𝑡𝑅𝑘+1$
-- $∇𝐽(θ)=𝔼𝜋θ𝑡=0𝑇-1𝛾𝑡𝐺𝑡 ∇log 𝜋(𝐴𝑡∣𝑆𝑡,θ)$
+- $𝐺𝑡=𝑘=𝑡𝑇−1𝛾𝑘−𝑡𝑅𝑘+1$
+- $∇𝐽(𝜽)=𝔼𝜋𝜽𝑡=0𝑇−1𝛾𝑡𝐺𝑡 ∇ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
 
-- $𝐺0=𝑘=0𝑡-1𝛾𝑘𝑅𝑘+1 + 𝛾𝑡𝐺𝑡$
+- $𝐺0=𝑘=0𝑡−1𝛾𝑘𝑅𝑘+1 + 𝛾𝑡𝐺𝑡$
 
 **Notes:**
 
-> D05b. The conditional zero-mean argument from D05a removes the prefix. The inner powers count time from the current
-> decision. The outer discount carries the remaining rewards back to the episode start.
+> D05b. The argument of the previous slide removes the rewards before decision t. The inner powers count time from the current decision. The outer γ^t carries the remaining rewards back to the start of the episode, as the decomposition of G_0 shows. It stays in the formulas until the last slide of the example, which asks what happens when code drops it.
 >
-> Equation sources (LaTeX): G_t=\sum_{k=t}^{T-1}\gamma^{k-t}R_{k+1} | \nabla J(\boldsymbol{\theta})=\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[\sum_{t=0}^{T-1}\gamma^tG_t\ \nabla\log\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right] | G_0=\sum_{k=0}^{t-1}\gamma^kR_{k+1}\ +\ \gamma^tG_t
+> Equation sources (LaTeX): G_t=\sum_{k=t}^{T-1}\gamma^{k-t}R_{k+1} | \nabla J(\boldsymbol{\theta})=\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[\sum_{t=0}^{T-1}\gamma^tG_t\ \nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right] | G_0=\sum_{k=0}^{t-1}\gamma^kR_{k+1}\ +\ \gamma^tG_t
 >
-> Target: 4 min. Sources: CS285 L5 p. 18, policy_gradients D1, review R03.
+> Target: 3 min (estimate, 2026-11-26; session 7.2, running total 6 min). Sources: CS285 L5 p. 18, policy_gradients D1
 
-## 18. D06 — Two ways time enters the update
+## 34. E6b — Same mean, less spread
+
+| Episode | Full return: G0 × (sum of scores) | Reward-to-go, G0 and G1 |
+| --- | --- | --- |
+| up, up | 6(½ + ½) = 6 |  |
+| up, down | 4(½ − ½) = 0 |  |
+| down, up | 4(−½ + ½) = 0 |  |
+| down, down | 2(−½ − ½) = −2 |  |
+| Mean | 1 |  |
+| Variance | 9 |  |
+
+| Episode | Full return: G0 × (sum of scores) | Reward-to-go, G0 and G1 |
+| --- | --- | --- |
+| up, up | 6(½ + ½) = 6 | 6(½) + 4(½) = 5 |
+| up, down | 4(½ − ½) = 0 | 4(½) + 2(−½) = 1 |
+| down, up | 4(−½ + ½) = 0 | 4(−½) + 2(½) = −1 |
+| down, down | 2(−½ − ½) = −2 | 2(−½) + 0(−½) = −1 |
+| Mean | 1 | 1 |
+| Variance | 9 | 6 |
+
+- Both columns average to the gradient, 1. Reward-to-go has the smaller variance.
+
+- Dropped $𝛾$ from the calculations for this slide since it is equal to 1
+
+- $𝑡=0𝑇−1𝛾𝑡𝐺𝑡 ∇ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
+
+- $𝑡=0𝑇−1𝐺0 ∇ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
+
+**Notes:**
+
+> E6b. Each entry is one episode's estimate at θ = 0: the sum over the two actions of weight × score (the expression under each column, for one sampled episode). The mean row is the expectation. Variances are over the four equally likely episodes. The smaller variance is a result for this example.
+>
+> Equation sources (LaTeX): \sum_{t=0}^{T-1}G_0\ \nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta}) | \sum_{t=0}^{T-1}\gamma^tG_t\ \nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.2, running total 8 min). Sources: check_policy_gradients_claude.py §10
+
+## 35. I23 — Policy Gradient Theorem
+
+- Proof in Sutton and Barto §13.2, boxed argument on p. 325.
+
+- Given any differentiable policy $𝜋(𝑎∣𝑠,𝜽)$, for the start-state objective (the expected discounted return from the start state), the policy gradient is:
+- $∇𝜽𝐽(𝜽)=𝔼𝜋𝑡=0𝑇−1𝛾𝑡𝑞𝜋(𝑆𝑡,𝐴𝑡)∇𝜽𝜋(𝐴𝑡∣𝑆𝑡,𝜽)𝜋(𝐴𝑡∣𝑆𝑡,𝜽)=𝔼𝜋𝑡=0𝑇−1𝛾𝑡𝑞𝜋(𝑆𝑡,𝐴𝑡)∇𝜽ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
+- The policy gradient theorem generalize the likelihood ratio approach to multi–step MDPs
+- Replaces instantaneous reward $𝑅𝑡+1$ with long–term value $𝑞𝜋(𝑠,𝑎)$
+- Directly proportional to long-term value and inversely proportional to action probability.
+- When followed, causes the parameter to move most in the directions that favours actions that yield the highest return and avoids the advantage of frequently selected actions.
+- In our fork, a more probable action produces a smaller score in magnitude when sampled: 1 − p for up, −p for down
+- The policy gradient can be calculated from samples without the need for models (i.e. we do not need to know how policy changes affect state distribution, $𝜇𝜋(𝑠)$)
+
+- $𝔼𝜋[𝐺𝑡∣𝑆𝑡=𝑠,𝐴𝑡=𝑎]=𝑞𝜋(𝑠,𝑎)$
+
+**Notes:**
+
+> I23. Reward-to-go with G_t replaced by its conditional mean, q^π(S_t, A_t): the score is fixed given state and action, so the expectation does not change. The expectation is over episodes of π_θ, so how often each state is visited is already inside it and is never differentiated. The slide is for the start-state objective. The book states the undiscounted case as a sum over states weighted by μ^π(s), up to a constant (the mean episode length); the book's proof box is for that case, and Exercise 13.2 asks for the discounted one. The continuing objectives have a similar theorem without γ^t (book §13.6). "Inversely proportional to action probability" refers to the factor 1/π in the first line (the book's reading, p. 327); ∇π also depends on the policy, so for the score itself use the fork line: the score magnitude is one minus the sampled action's probability (for a softmax, the derivative with respect to the action's own logit is 1 − π(a | s)).
+>
+> Equation sources (LaTeX): \nabla_{\boldsymbol{\theta}}J(\boldsymbol{\theta})=\mathbb{E}_{\pi}\left[\sum_{t=0}^{T-1}\gamma^tq^{\pi}(S_t,A_t)\nabla_{\boldsymbol{\theta}}\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right] | \mathbb{E}_{\pi}[G_t\mid S_t=s,A_t=a]=q^{\pi}(s,a)
+>
+> Target: 3 min (estimate, 2026-11-26; session 7.2, running total 11 min). Sources: old P35 (form corrected, notation updated), book §13.2 printed 324–326 / PDF 346–348, proof box printed 325 / PDF 347
+
+## 36. E7 — 
+
+| State | Action | π | qπ | Score | Sum over actions of π × qπ × score |
+| --- | --- | --- | --- | --- | --- |
+| Start | up | ½ |  | +½ |  |
+|  | down | ½ |  | −½ |  |
+| High | up | ½ | 4 | +½ |  |
+|  | down | ½ | 2 | −½ |  |
+| Low | up | ½ | 2 | +½ |  |
+|  | down | ½ | 0 | −½ |  |
+
+| State | Action | π | qπ | Score | Sum over actions of π × qπ × score |
+| --- | --- | --- | --- | --- | --- |
+| Start | up | ½ | 5 | +½ | ½(5)(½) + ½(3)(−½) = ½ |
+|  | down | ½ | 3 | −½ |  |
+| High | up | ½ | 4 | +½ | ½(4)(½) + ½(2)(−½) = ½ |
+|  | down | ½ | 2 | −½ |  |
+| Low | up | ½ | 2 | +½ | ½(2)(½) + ½(0)(−½) = ½ |
+|  | down | ½ | 0 | −½ |  |
+
+- The theorem on our example ($𝛾=1$)
+
+- Every episode visits Start; High and Low are visited with probability ½ each ($𝜃=0$).
+
+- $1(12)+12(12)+12(12)=1$
+
+**Notes:**
+
+> E7. Students first find q^π(Start, up) = 2 + v^π(High) = 2 + 3 = 5 and q^π(Start, down) = 2 + 1 = 3. The weights are how likely each state is at its time step: Start at t = 0 (1), High and Low at t = 1 (½ each), which is the sum over t in the theorem with γ = 1. We never differentiated these probabilities.
+>
+> Equation sources (LaTeX): \gamma=1 | \theta=0 | 1(\frac{1}{2})+\frac{1}{2}(\frac{1}{2})+\frac{1}{2}(\frac{1}{2})=1
+>
+> Target: 2.5 min (estimate, 2026-11-26; session 7.2, running total 13.5 min). Sources: check_policy_gradients_claude.py §10
+
+## 37. I26 — Brainstorm: Create a Policy Gradient Method
+
+- Make no mistake
+
+**Notes:**
+
+> I26. Students design the algorithm: what to sample, what stands in for q^π, when to update. Lead them to G_t as a sample of q^π(S_t, A_t).
+>
+> Target: 0 min (estimate, 2026-11-26; session 7.2, running total 13.5 min). Instructor plans to drop the brainstorm (about 3 min if kept). Sources: instructor slide
+
+## 38. I27 — Monte-Carlo Policy Gradient (aka REINFORCE)
+
+*Image `Picture 3`*
+
+- Follow the current stochastic policy $𝜋𝜽$ for an episode
+- Calculate returns (cumulative sum of discounted rewards), $𝐺𝑡$, for each step $𝑡$  and update the parameters with $Δ𝜽𝑡=𝛼𝛾𝑡𝐺𝑡∇𝜽ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
+- Recall that $𝔼𝜋𝜽[𝐺𝑡∣𝑆𝑡,𝐴𝑡]=𝑞𝜋𝜽(𝑆𝑡,𝐴𝑡)$
+
+**Notes:**
+
+> I27. G_t is one sample of q^π(S_t, A_t). The update and the book's box both carry γ^t. The box updates inside the loop over t, so later scores use the new θ; the derivation holds θ fixed for the whole episode (next slide's variant). On-policy: after an update, collect new episodes. As a loss to minimize in code: −Σ_t γ^t G_t ln π(A_t | S_t, θ), with G_t treated as a constant. VERIFY the Williams (1992) attribution and the acronym if mentioned (D4).
+>
+> Target: 3 min (estimate, 2026-11-26; session 7.2, running total 16.5 min). Sources: old P38, book box printed 328 / PDF 350
+
+## 39. I28 — REINFORCE (Vanilla PG)
+
+- Instead of updating at each time step, keep θ fixed for the whole episode: sum the weighted scores over its steps and update once
+- You can also collect several episodes before updating: average their episode sums
+- Averaging independent episodes reduces the variance of the update
+
+*Image `Picture 3`*
+
+**Notes:**
+
+> I28. One update per episode keeps θ fixed while the episode is collected, which is the setting of the derivation and of our example. Average the episode sums, not per-step averages within episodes: with different episode lengths, dividing each episode by its own length changes its weight and can change the expected direction (R12, D31).
+>
+> Target: 1 min (estimate, 2026-11-26; session 7.2, running total 17.5 min). Sources: old P39, book box printed 328 / PDF 350
+
+## 40. D07b — REINFORCE from one completed episode (hidden)
+
+- 1. Collect one complete episode with policy parameters $𝜽$ fixed.
+- 2. Set $𝐺𝑇=0$. Work backward: $𝐺𝑡←𝑅𝑡+1+𝛾𝐺𝑡+1$.
+- 3. Evaluate all scores at the collecting policy. Form
+- $𝑔̂=𝑡=0𝑇−1𝛾𝑡𝐺𝑡 ∇ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
+- 4. Ascend once: $𝜽←𝜽+𝛼𝜽𝑔̂$. Collect fresh experience.
+
+**Notes:**
+
+> D07b. Hidden. REINFORCE with one update per episode. A batch version averages episode sums before the update. If using gradient descent, minimize the negative weighted sum of ln π, treating the weights as data. The book's box updates inside the step loop. VERIFY the Williams (1992) attribution and acronym (D4); the expansion is omitted from the slide.
+>
+> Equation sources (LaTeX): \hat{g}=\sum_{t=0}^{T-1}\gamma^tG_t\ \nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta}) | \boldsymbol{\theta}\leftarrow\boldsymbol{\theta}+\alpha_{\boldsymbol{\theta}}\hat{g}
+>
+> Timing: not set for the new order. Sources: old P38–39, book box printed 328 / PDF 350, Williams 1992 (verify, D4)
+
+## 41. E8 — REINFORCE on our example: one episode
+
+- Start
+
+- High
+
+- Low
+
+- End
+
+- End
+
+- End
+
+- End
+
+- up, +2
+
+- down, +2
+
+- up, +4
+
+- down, +2
+
+- up, +2
+
+- down, 0
+
+| t | Action | Rt+1 | Gt | Score | Gt × score |
+| --- | --- | --- | --- | --- | --- |
+| 0 | down | 2 |  |  |  |
+| 1 | up | 2 |  |  |  |
+
+| t | Action | Rt+1 | Gt | Score | Gt × score |
+| --- | --- | --- | --- | --- | --- |
+| 0 | down | 2 | 4 | −½ | −2 |
+| 1 | up | 2 | 2 | +½ | +1 |
+
+- Question: is something wrong?
+
+- No. The four episodes give 5, 1, −1 and −1; their mean is 1. A single episode is a noisy estimate.
+
+- Episode: Start, down, Low, up, end. $𝜃=0, 𝛾=1$, $𝛼=0.1$
+
+- $𝑔̂=−2+1=−1, 𝜃←0+0.1(−1)=−0.1$. The true gradient is +1.
+
+**Notes:**
+
+> E8. γ = 1, so γ^t does not appear in the table. The probability of up falls from 0.5 to about 0.475, the wrong way: one episode is a noisy estimate. This motivates the variance discussion in 7.2. First psychology line: Thorndike's law of effect (book §14.3), actions followed by satisfaction are strengthened; REINFORCE does this with a number attached. Both actions are updated once, at the end of the episode, with θ fixed; the book's box updates inside the loop.
+>
+> Equation sources (LaTeX): \theta=0,\ \gamma=1 | \alpha=0.1 | \hat{g}=-2+1=-1,\quad\theta\leftarrow0+0.1(-1)=-0.1
+>
+> Target: 2.5 min (estimate, 2026-11-26; session 7.2, running total 20 min). Sources: check_policy_gradients_claude.py §10
+
+## 42. D06 — Two ways time enters the update
 
 | Weight on the score | Mean contribution, summed over the episode |
 | --- | --- |
-| Start-state discounted objective, γtGt, γ = ½ | 0.50 |
-| Give late decisions full weight, Gt, γ = ½ | 0.75 |
+| Start-state discounted objective, γtGt , γ = ½ | 0.50 |
+| Give late decisions full weight, Gt , γ = ½ | 0.75 |
 | Undiscounted objective, γ = 1 | 1.00 |
 
-- Mean over the four fork episodes at $𝜃=0$
+- Mean over the four episodes of the example at $𝜃=0$
 
 - Most policy-gradient code drops the outer $𝛾𝑡$: a deliberate approximation.
+- $∇𝜽𝐽(𝜽)≈𝔼𝜋𝜽𝑡=0𝑇−1𝑞𝜋𝜽(𝑆𝑡,𝐴𝑡) ∇𝜽ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
 - Keeping the discount inside the return shortens the credit horizon.
 - Dropping the outer discount gives later decisions full weight.
 
 **Notes:**
 
-> D06. This deliberate approximation can be useful when late decisions matter. It generally changes the expected
-> direction and need not correspond to either exact objective. Nota and Thomas (v3, October 2026) also give a
-> counterexample in which the shortened update approaches a globally pessimal policy. These three numbers are means;
-> B01 works a single episode. At θ = 0 the discounted first-decision contribution averages ¼. The final decision
-> contributes ¼ with the outer discount or ½ without it. With γ = 1, the first contribution also becomes ½.
-> The first bullet puts the instructor's D1 note on the slide (the content file had it in the notes; review K45).
+> D06. The only slide of the example with γ = ½. The three numbers are means over the four episodes. At θ = 0 the first decision contributes ¼ on average; the second contributes ¼ with the outer γ^t and ½ without it. With γ = 1 the first contributes ½ and the second ½, the 1 we have been checking. Dropping the outer factor is a deliberate approximation that can be useful when late decisions matter; it generally changes the direction of the gradient. If Start had its own parameter, the true gradient at γ = ½ would be (0.25, 0.25) and the shortened one (0.25, 0.5). It need not be the gradient of any function; Nota and Thomas (v3, October 2026; abstract read) give a counterexample that approaches a globally pessimal policy. Which form A3 and Midterm 2 use is not decided. A self-contained version of this explanation is in analysis/ideas_backlog.md.
 >
-> Equation sources (LaTeX): \theta=0 | \gamma^t
+> Equation sources (LaTeX): \gamma^t | \nabla_{\boldsymbol{\theta}}J(\boldsymbol{\theta})\approx\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[\sum_{t=0}^{T-1}q^{\pi_{\boldsymbol{\theta}}}(S_t,A_t)\ \nabla_{\boldsymbol{\theta}}\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right]
 >
-> Target: 2 min. Sources: check_policy_gradients_claude.py §9, Schulman et al., §2 and §4 (https://arxiv.org/abs/1506.02438), Nota and Thomas (https://arxiv.org/abs/1906.07073), policy_gradients D1, D8; review R09.
+> Target: 3 min (estimate, 2026-11-26; session 7.2, running total 23 min). Sources: check_policy_gradients_claude.py §9–10, Schulman et al., §2 and §4 (https://arxiv.org/abs/1506.02438), Nota and Thomas (https://arxiv.org/abs/1906.07073), policy_gradients D1, D8
 
-## 19. D07a — The policy-gradient theorem
-
-- Proof in Sutton and Barto §13.2, boxed argument on p. 325.
-
-- $𝔼𝜋[𝐺𝑡∣𝑆𝑡=𝑠,𝐴𝑡=𝑎]=𝑞𝜋(𝑠,𝑎)$
-
-- $∇𝐽(θ)=𝔼𝜋θ𝑡=0𝑇-1𝛾𝑡 𝑞𝜋θ(𝑆𝑡,𝐴𝑡) ∇log 𝜋(𝐴𝑡∣𝑆𝑡,θ)$
-
-**Notes:**
-
-> D07a. The score is fixed given state and action, so replacing the sampled weight by its conditional mean preserves the
-> expectation at each step. The time-summed form keeps the correct state weighting. The book's box treats the
-> undiscounted episodic case; Exercise 13.2 asks about discounting.
->
-> Equation sources (LaTeX): \mathbb{E}_{\pi}[G_t\mid S_t=s,A_t=a]=q^{\pi}(s,a) | \nabla J(\boldsymbol{\theta})=\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[\sum_{t=0}^{T-1}\gamma^t\ q^{\pi_{\boldsymbol{\theta}}}(S_t,A_t)\ \nabla\log\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right]
->
-> Target: 3 min. Sources: old P35 (start-state objective, expectation form), book §13.2 printed 324–326, proof box printed 325 / PDF 347, policy_gradients D12; review R03.
-
-## 20. D07b — REINFORCE from one completed episode
-
-- 1. Collect one complete episode with policy parameters $θ$ fixed.
-- 2. Set $𝐺𝑇=0$. Work backward: $𝐺𝑡←𝑅𝑡+1+𝛾𝐺𝑡+1$.
-- 3. Evaluate all scores at the collecting policy. Form
-- $𝑔̂=𝑡=0𝑇-1𝛾𝑡𝐺𝑡 ∇log 𝜋(𝐴𝑡∣𝑆𝑡,θ)$
-- 4. Ascend once: $θ←θ+𝛼θ𝑔̂$. Collect fresh experience.
-
-**Notes:**
-
-> D07b. A batch version averages episode sums before the update. Reward-to-go supplies the unknown action value in
-> expectation. If using gradient descent, minimize the negative weighted log-probability sum, treating the weights as
-> data. Distinguish this fixed-parameter episode update from the book's step-loop pseudocode. VERIFY the Williams (1992)
-> historical attribution and acronym expansion (D4); the expansion is omitted from the slide.
->
-> Equation sources (LaTeX): \boldsymbol{\theta} | G_T=0 | G_t\leftarrow R_{t+1}+\gamma G_{t+1} | \hat{g}=\sum_{t=0}^{T-1}\gamma^tG_t\ \nabla\log\ \pi(A_t\mid S_t,\boldsymbol{\theta}) | \boldsymbol{\theta}\leftarrow\boldsymbol{\theta}+\alpha_{\boldsymbol{\theta}}\hat{g}
->
-> Target: 4 min. Sources: old P38–39 (REINFORCE; γ^t added, one update per episode), book box printed 328 / PDF 350, Williams 1992 (verify, D4), policy_gradients D12.
-
-## 21. D08 — Record the episode before updating
-
-- Start
-
-- Upper
-
-- Lower
-
-- right: 2
-
-- left: 2
-
-- right: 4
-
-- left: 2
-
-- right: 2
-
-- left: 0
-
-| t | Action | Rt+1 | Which rewards enter Gt? | Score sign | Weighted contribution |
-| --- | --- | --- | --- | --- | --- |
-| 0 | Right | 2 |  |  |  |
-| 1 | Left | 2 |  |  |  |
-
-| t | Action | Rt+1 | Which rewards enter Gt? | Score sign | Weighted contribution |
-| --- | --- | --- | --- | --- | --- |
-| 0 | Right | 2 | First and second | + |  |
-| 1 | Left | 2 | Second | − |  |
-
-- $𝜃=0, 𝛾=12, 𝛼θ=0.1$
-- Start → right → upper → left → terminal
-- Fill in: which rewards enter each return, and the sign of each score?
-
-**Notes:**
-
-> D08. Students fill the reward membership and score signs. Reveal those two columns before the break. Keep the weighted
-> contributions for B01, which reuses the same tree and table. Filled dots are terminal.
->
-> Equation sources (LaTeX): \theta=0,\quad\gamma=\frac{1}{2},\quad\alpha_{\boldsymbol{\theta}}=0.1
->
-> Target: 4 min. Sources: constructed (check_policy_gradients_claude.py §9), accepted worked activity: finish the sampled example in 7.2.
-
-## 22. B00 — 7.2 — Sampled gradients, baselines and critic motivation
+## 43. B00 — 7.2 — Sampled gradients, baselines and critic motivation (hidden)
 
 - Which way does one episode move the policy?
 
 **Notes:**
 
-> B00. Session boundary. Open on B01's calculation.
+> B00. Session boundary. Hidden. If 7.1 runs over, its remaining slides open the session.
 >
 > Target: 0 min. Sources: section opener (as function_approximation G00).
 
-## 23. B01 — Which way does one episode move the policy?
-
-- Start
-
-- Upper
-
-- Lower
-
-- right: 2
-
-- left: 2
-
-- right: 4
-
-- left: 2
-
-- right: 2
-
-- left: 0
-
-| t | Action | Gt | Score | γt | Contribution |
-| --- | --- | --- | --- | --- | --- |
-| 0 | Right |  |  |  |  |
-| 1 | Left |  |  |  |  |
-
-| t | Action | Gt | Score | γt | Contribution |
-| --- | --- | --- | --- | --- | --- |
-| 0 | Right | 3 |  |  |  |
-| 1 | Left | 2 |  |  |  |
-
-| t | Action | Gt | Score | γt | Contribution |
-| --- | --- | --- | --- | --- | --- |
-| 0 | Right | 3 | +½ | 1 |  |
-| 1 | Left | 2 | −½ | ½ |  |
-
-| t | Action | Gt | Score | γt | Contribution |
-| --- | --- | --- | --- | --- | --- |
-| 0 | Right | 3 | +½ | 1 | +1.5 |
-| 1 | Left | 2 | −½ | ½ | −0.5 |
-
-- Compute both returns, both score-weighted terms, the update, and the change in the probability of right.
-
-- What would the full return for both actions give on this same episode?
-
-- Start → right → upper → left → terminal
-- $𝜃=0, 𝛾=12, 𝛼θ=0.1$
-
-- $𝑔̂=1, 𝜃←0+0.1(1)=0.1$: right becomes more likely.
-
-- $3(+12-12)=0$
-
-**Notes:**
-
-> B01. Protected eight minutes. Give students time to work before revealing the answer. Right becomes more likely (about
-> 0.525). Full-return and reward-to-go estimators both average 0.5 here over fresh episodes. Using reward-to-go with the
-> outer discount omitted gives 0.5 on this episode; γ = 1 gives 1. D06's 0.5/0.75/1.0 were expectations. First psychology
-> cue: Thorndike's law of effect connects consequences with changes in the tendency to repeat an action. Here the two
-> sampled terms pull the same parameter in opposite directions.
->
-> Equation sources (LaTeX): \theta=0,\quad\gamma=\frac{1}{2},\quad\alpha_{\boldsymbol{\theta}}=0.1 | \hat{g}=1,\quad\theta\leftarrow0+0.1(1)=0.1 | 3(+\frac{1}{2}-\frac{1}{2})=0
->
-> Target: 8 min. Sources: constructed (check_policy_gradients_claude.py §9), book §14.3 printed 357–358 / PDF 379–380, D08.
-
-## 24. B02a — How does the puck choose its thrust?
+## 44. B02a — How does the puck choose its thrust?
 
 *Image `native:pic:43:Picture 3`*
 
-- Puck position, velocity, target displacement
+- Puck position, velocity, relative target position
 
 - Four softmax probabilities
 
@@ -650,286 +1014,352 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 **Notes:**
 
-> B02a. This question redesigns the action interface. The published controller selected among four fixed thrust commands,
+> B02a. Motivation for 7.2: one episode was a noisy estimate on our example; what does that cost on a real problem? The question redesigns the action interface. The published controller selected among four fixed thrust commands,
 > and could change its command every 0.1 simulated seconds. Its six inputs are two position coordinates, two velocity
 > components and two target-offset components. Training reset puck position, velocity and target location every 30
 > simulated seconds in a continuing task. The illustrated trajectory retained the puck position at resets. A full
 > simulator state includes the phase of that reset clock. For the redesign, two Gaussian means and chosen positive spreads
 > suffice for independent components. Connect to the pendulum, without deriving a multivariate score.
 >
-> Target: 2 min. Sources: old P43 (illustration cropped; "continuous actions" text removed), Baxter, Bartlett and Weaver 2001, §§5.2.1–5.2.2 and Fig. 11, pp. 368–371 (arXiv 1106.0666), policy_gradients D14, D16, D17; review R07.
+> Target: 2 min (estimate, 2026-11-26; session 7.2, running total 25 min). Sources: old P43 (illustration cropped; "continuous actions" text removed), Baxter, Bartlett and Weaver 2001, §§5.2.1–5.2.2 and Fig. 11, pp. 368–371 (arXiv 1106.0666), policy_gradients D14, D16, D17; review R07.
 
-## 25. B02b — How much experience did improvement take?
+## 45. C02b — How much experience did improvement take?
 
 *Image `yaml:pictures.0`*
 
-- 96 of 100 training runs in this mean; four other runs appear in Fig. 10.
+- 96 of 100 training runs in this mean; four other runs appear in Fig. 10 of the paper.
 
 - What does the horizontal axis count?
 
-- How would we measure variability in a gradient estimate?
+- How would we measure the variability of a gradient estimate?
+
+- As on "Same mean, less spread": fix the policy, collect many episodes, and look at the spread of their estimates.
 
 - Baxter, Bartlett and Weaver (2001), Fig. 9, p. 370.
 
 **Notes:**
 
-> B02b. Average reward is plotted against simulated puck-world iterations. The curve improves substantially and extends
-> past 10^8 iterations. Training used CONJPOMDP with GPOMDP gradient estimates (one million simulated steps per estimate,
-> p. 369). The paper evaluated performance over one million simulated iterations and reported four poorer runs separately,
-> omitted "because they gave misleadingly large error bars" (p. 369). It does not specify the Fig. 9 bar formula. This
-> plot measures performance and the amount of experience used; high gradient variance is a possible contributor to
-> training difficulty. To measure gradient variance, freeze a policy, collect independent samples and examine the spread
-> of their gradients. Do this next on the fork.
+> C02b. The axis counts simulated steps of the puck world; the curve improves past 10^8 of them. Training used CONJPOMDP with
+> GPOMDP gradient estimates (one million simulated steps per estimate, p. 369). Four poorer runs were omitted "because they
+> gave misleadingly large error bars" (p. 369). The paper does not specify the Fig. 9 bar formula. The plot shows performance
+> and the amount of experience; it does not measure gradient variance, which is one possible reason that so much experience
+> was needed. The next slides reduce that variance on our example.
 >
-> Target: 2 min. Sources: Baxter, Bartlett and Weaver 2001, Fig. 9, p. 370 (arXiv 1106.0666; crop of the paper page), policy_gradients D14; review R08, C19.
+> Target: 2 min (estimate, 2026-11-26; session 7.2, running total 27 min). Sources: Baxter, Bartlett and Weaver 2001, Fig. 9, p. 370 (arXiv 1106.0666; crop of the paper page), policy_gradients D14.
 
-## 26. B03 — Better than what the policy usually gets?
+## 46. C03 — Better than what the policy usually gets?
 
-| Upper action | Probability | Score | Reward × score |
-| --- | --- | --- | --- |
-| Right (reward 4) | ½ | +½ | 2 |
-| Left (reward 2) | ½ | −½ | −1 |
+| Action in High | Probability | Reward | Score | Reward × score | Centered: (reward − 3) × score |
+| --- | --- | --- | --- | --- | --- |
+| up | ½ | 4 | +½ | 2 |  |
+| down | ½ | 2 | −½ | −1 |  |
 
-- Question: after a left action earns 2, should left become more likely at this state?
+| Action in High | Probability | Reward | Score | Reward × score | Centered: (reward − 3) × score |
+| --- | --- | --- | --- | --- | --- |
+| up | ½ | 4 | +½ | 2 | (+1)(+½) = +½ |
+| down | ½ | 2 | −½ | −1 | (−1)(−½) = +½ |
 
-- Usual return here: ½(4) + ½(2) = 3.
+- What this policy usually gets from High: ½(4) + ½(2) = 3. Up is 1 above it, down is 1 below it.
 
-- Right: +1 above expectation
-- Left: −1 below expectation
+- Subtract 3 from both rewards: now both samples push toward up.
+- Is the average still the gradient, ½?
+
+- Back to High, at $𝜃=0$.
+- Question: down earned 2. Should down become more likely even if up is the better action?
+- REINFORCE (an MC algorithm) has high variance and this is one contributing factor. As we get more samples, the policy would move towards the up action
 
 **Notes:**
 
-> B03. The categorical action draw produces different sample gradients at exactly the same policy. Centering changes the
-> sign of the weight for the worse action. Ask whether altering both sample weights has also changed their mean gradient.
-> Let B04 establish the general result before B05 checks the spread.
->
-> Target: 4 min. Sources: D02b table, ChatGPT proposal.
-
-## 27. B04 — Why subtracting a state baseline works
-
-- Question: which step needs the baseline to be independent of the action?
-
-- $𝔼𝜋𝑏(𝑠)∇log 𝜋(𝐴𝑡∣𝑠,θ)∣𝑆𝑡=𝑠=𝑏(𝑠)𝑎𝜋(𝑎∣𝑠,θ)∇log 𝜋(𝑎∣𝑠,θ)$
-
-- $=𝑏(𝑠)∇𝑎𝜋(𝑎∣𝑠,θ)=0$
-
-- $𝑔̂=𝑡=0𝑇-1𝛾𝑡𝐺𝑡-𝑏(𝑆𝑡)∇log 𝜋(𝐴𝑡∣𝑆𝑡,θ)$
-
-**Notes:**
-
-> B04. Start at the state, average over its actions, then average over visited states. The outer time weight preserves the
-> cancellation. A random baseline fixed from prior data works by conditioning on that data. Ask what happens at the upper
-> state if we subtract the chosen action's own deterministic reward: every update becomes zero. In this unit b(s) is the
-> baseline; b(a | s) previously denoted behavior policy.
->
-> Equation sources (LaTeX): \mathbb{E}_{\pi}\left[b(s)\nabla\log\ \pi(A_t\mid s,\boldsymbol{\theta})\mid S_t=s\right]=b(s)\sum_a\pi(a\mid s,\boldsymbol{\theta})\nabla\log\ \pi(a\mid s,\boldsymbol{\theta}) | =b(s)\nabla\sum_a\pi(a\mid s,\boldsymbol{\theta})=0 | \hat{g}=\sum_{t=0}^{T-1}\gamma^t\left[G_t-b(S_t)\right]\nabla\log\ \pi(A_t\mid S_t,\boldsymbol{\theta})
->
-> Target: 7 min. Sources: old P44 (baseline identity, conditional form), book eq. 13.10 printed 329 / PDF 351, CS234 L6 p. 12.
-
-## 28. B05 — Same expected update, different spread
-
-| Upper action | Score | Gt × score | (Gt − 3) × score | (Gt − 10) × score |
-| --- | --- | --- | --- | --- |
-| Right, reward 4 | +½ | 2 |  |  |
-| Left, reward 2 | −½ | −1 |  |  |
-| Mean |  |  |  |  |
-| Variance |  |  |  |  |
-
-| Upper action | Score | Gt × score | (Gt − 3) × score | (Gt − 10) × score |
-| --- | --- | --- | --- | --- |
-| Right, reward 4 | +½ | 2 | 0.5 |  |
-| Left, reward 2 | −½ | −1 | 0.5 |  |
-| Mean |  |  |  |  |
-| Variance |  |  |  |  |
-
-| Upper action | Score | Gt × score | (Gt − 3) × score | (Gt − 10) × score |
-| --- | --- | --- | --- | --- |
-| Right, reward 4 | +½ | 2 | 0.5 |  |
-| Left, reward 2 | −½ | −1 | 0.5 |  |
-| Mean |  | 0.5 | 0.5 |  |
-| Variance |  | 2.25 | 0 |  |
-
-| Upper action | Score | Gt × score | (Gt − 3) × score | (Gt − 10) × score |
-| --- | --- | --- | --- | --- |
-| Right, reward 4 | +½ | 2 | 0.5 | −3 |
-| Left, reward 2 | −½ | −1 | 0.5 | 4 |
-| Mean |  | 0.5 | 0.5 | 0.5 |
-| Variance |  | 2.25 | 0 | 12.25 |
-
-- Question: does a larger baseline help?
-
-- Upper state, $𝜃=0$. Fill in the baseline-3 column, then the means and variances.
-
-**Notes:**
-
-> B05. All entries are local score contributions before the common outer time weight. Reveal the baseline-10 column after
-> asking whether a larger baseline helps. Compute the variance by weighting squared deviations from 0.5 equally. Zero
-> spread here concerns one component at one state, with deterministic final rewards and equal action probabilities. It
-> need not occur over complete episodes or make the exact state value the minimum-variance baseline in general.
+> C03. Continues the one-decision slide of 7.1, where both rewards were positive and each sample pushed toward the action that
+> was taken. Yes: both entries are ½, so the average is ½, as before. The next slide shows that this always holds.
 >
 > Equation sources (LaTeX): \theta=0
 >
-> Target: 7 min. Sources: constructed (recomputed in review, 2026-11-21), D02b table.
+> Target: 3 min (estimate, 2026-11-26; session 7.2, running total 30 min). Sources: "One decision: check the gradient by hand", check_policy_gradients_claude.py §11.
 
-## 29. B06 — What would count as faster learning?
+## 47. C04 — Why subtracting a state "baseline" works
 
-*Image `yaml:pictures.0`*
+- More generally for a fixed state $𝑠$ and any function $𝑏(𝑠)$ of the state:
+- $∇𝜽𝐽(𝜽)=𝔼𝜋𝑡𝛾𝑡 ∇𝜽ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)𝑞𝜋(𝑆𝑡,𝐴𝑡)−𝑏(𝑆𝑡)$
+- $=𝔼𝜋𝑡𝛾𝑡 ∇𝜽ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽) 𝑞𝜋(𝑆𝑡,𝐴𝑡)−𝔼𝜋𝑡𝛾𝑡 ∇𝜽ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽) 𝑏(𝑆𝑡)$
+- $𝔼𝜋𝑏(𝑠)∇ln 𝜋(𝐴𝑡∣𝑠,𝜽)∣𝑆𝑡=𝑠=𝑏(𝑠)𝑎𝜋(𝑎∣𝑠,𝜽)∇ln 𝜋(𝑎∣𝑠,𝜽)$
+- $=𝑏(𝑠)𝑎∇𝜋(𝑎∣𝑠,𝜽)=𝑏(𝑠)∇𝑎𝜋(𝑎∣𝑠,𝜽)=𝑏(𝑠)∇1=0$
 
-- At episode 400, what has been held equal across the curves?
+- Question: where did we need $𝑏$ not to depend on the action?
 
-- If our budget is environment interactions, what else should we count?
+- When we moved $𝑏(𝑠)$ out of the sum over actions.
 
-- Sutton and Barto, Fig. 13.2, p. 330.
+- So we may use this estimate instead, with the same average:
+- $𝑔̂=𝑡=0𝑇−1𝛾𝑡𝐺𝑡−𝑏(𝑆𝑡)∇ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
 
 **Notes:**
 
-> B06. The plot reports episode return averaged over 100 runs on the short corridor. It shows a learned value baseline can
-> accelerate learning in this example. The green baseline curve uses actor step size 2^-9 and value step size 2^-6. The
-> red plain REINFORCE curve uses 2^-13, its best setting among the powers of two compared for plain REINFORCE. The gray
-> horizontal line marks the optimal start value. Ask what these different step sizes allow us to conclude about the two
-> training procedures. Equal episode counts can entail different numbers of transitions. For A3, match environment
-> interactions, separate evaluation episodes from training, and examine seed-to-seed spread. The fixed-policy variance
-> measured in B05 and the training performance plotted here answer different questions.
+> C04. The first two lines split the gradient of slide "Policy Gradient Theorem" with a baseline inside; the second part is zero, shown below for one state and then averaged over the visited states. The identity line after it uses π ∇ln π = ∇π, the identity of the one-step slide. Start at the state, average over its actions, then
+> average over the visited states; γ^t multiplies a zero. A baseline fitted on earlier data also works, because it is fixed
+> before these actions are sampled. What happens if we subtract the chosen action's own reward in High? Every update is zero:
+> that baseline depends on the action. Here b(s) is the baseline; b(a | s) was the behaviour policy.
 >
-> Target: 4 min. Sources: book Fig. 13.2 printed 330 / PDF 352 (crop), policy_gradients D7; review R04.
+> Equation sources (LaTeX): s | b(s) | \mathbb{E}_{\pi}\left[b(s)\nabla\ln\ \pi(A_t\mid s,\boldsymbol{\theta})\mid S_t=s\right]=b(s)\sum_a\pi(a\mid s,\boldsymbol{\theta})\nabla\ln\ \pi(a\mid s,\boldsymbol{\theta}) | =b(s)\sum_a\nabla\pi(a\mid s,\boldsymbol{\theta})=b(s)\nabla\sum_a\pi(a\mid s,\boldsymbol{\theta})=b(s)\nabla1=0 | b | \hat{g}=\sum_{t=0}^{T-1}\gamma^t\left[G_t-b(S_t)\right]\nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})
+>
+> Target: 4 min (estimate, 2026-11-26, instructor 2026-11-26; session 7.2, running total 34 min). Sources: old P44 (baseline identity), book eq. 13.10 printed 329 / PDF 351, CS234 L6 p. 12.
 
-## 30. B07 — Advantage compares an action with the policy at that state
+## 48. C05 — Same expected update, different spread
+
+| Weight on each score | up, up | up, down | down, up | down, down | Mean | Variance |
+| --- | --- | --- | --- | --- | --- | --- |
+| Full return, G0 | 6 | 0 | 0 | −2 | 1 | 9 |
+| Reward-to-go, Gt | 5 | 1 | −1 | −1 | 1 | 6 |
+| Gt − 3 |  |  |  |  |  |  |
+| Gt − vπ(St) |  |  |  |  |  |  |
+| Gt − 10 |  |  |  |  |  |  |
+
+| Weight on each score | up, up | up, down | down, up | down, down | Mean | Variance |
+| --- | --- | --- | --- | --- | --- | --- |
+| Full return, G0 | 6 | 0 | 0 | −2 | 1 | 9 |
+| Reward-to-go, Gt | 5 | 1 | −1 | −1 | 1 | 6 |
+| Gt − 3 | 2 | 1 | −1 | 2 | 1 | 1.5 |
+| Gt − vπ(St) |  |  |  |  |  |  |
+| Gt − 10 |  |  |  |  |  |  |
+
+| Weight on each score | up, up | up, down | down, up | down, down | Mean | Variance |
+| --- | --- | --- | --- | --- | --- | --- |
+| Full return, G0 | 6 | 0 | 0 | −2 | 1 | 9 |
+| Reward-to-go, Gt | 5 | 1 | −1 | −1 | 1 | 6 |
+| Gt − 3 | 2 | 1 | −1 | 2 | 1 | 1.5 |
+| Gt − vπ(St) | 1.5 | 0.5 | 0.5 | 1.5 | 1 | 0.25 |
+| Gt − 10 |  |  |  |  |  |  |
+
+| Weight on each score | up, up | up, down | down, up | down, down | Mean | Variance |
+| --- | --- | --- | --- | --- | --- | --- |
+| Full return, G0 | 6 | 0 | 0 | −2 | 1 | 9 |
+| Reward-to-go, Gt | 5 | 1 | −1 | −1 | 1 | 6 |
+| Gt − 3 | 2 | 1 | −1 | 2 | 1 | 1.5 |
+| Gt − vπ(St) | 1.5 | 0.5 | 0.5 | 1.5 | 1 | 0.25 |
+| Gt − 10 | −5 | 1 | −1 | 9 | 1 | 26 |
+
+- Question: does a larger baseline help?
+
+- The average stays 1 for every baseline. The spread does not: a poor baseline can make it worse.
+
+- $𝜃=0, 𝛾=1$. Values of this policy: $𝑣𝜋$ = 4 in Start, 3 in High, 1 in Low. Fill in rows 3 and 4.
+
+- Example, down then up with $𝑣𝜋$: (4 − 4)(−½) + (2 − 1)(½) = ½. On its own, this episode had given −1.
+
+**Notes:**
+
+> C05. The first two rows are from "Same mean, less spread". Each entry is one episode's estimate, the sum over its two actions of
+> weight × score; the four episodes are equally likely. With v^π every episode points toward up, including the one that
+> pointed the wrong way in "REINFORCE on our example". v^π is the natural choice, not the variance-minimizing one in
+> general. The students found the values of High, Low and Start on the theorem-on-our-example slide.
+>
+> Equation sources (LaTeX): \theta=0,\ \gamma=1 | v^{\pi}
+>
+> Target: 4 min (estimate, 2026-11-26, instructor 2026-11-26; session 7.2, running total 38 min). Sources: "Same mean, less spread", check_policy_gradients_claude.py §11.
+
+## 49. C07 — Advantage: better than what the policy usually does
 
 - Start
 
-- Upper
+- High
 
-- Lower
+- Low
 
-- right: 2
+- End
 
-- left: 2
+- End
 
-- right: 4
+- End
 
-- left: 2
+- End
 
-- right: 2
+- up, +2
 
-- left: 0
+- down, +2
 
-- Find the start action values, the start value and the advantage of right.
+- up, +4
 
-- $𝐴𝜋(𝑠,𝑎)=𝑞𝜋(𝑠,𝑎)-𝑣𝜋(𝑠)$
-- $𝔼𝜋[𝐺𝑡-𝑣𝜋(𝑆𝑡)∣𝑆𝑡=𝑠,𝐴𝑡=𝑎]=𝐴𝜋(𝑠,𝑎)$
+- down, +2
 
-- At $𝜃=0$:  $𝑣𝜋(upper)=3, 𝑣𝜋(lower)=1$
+- up, +2
 
-- $𝑞𝜋(start,right)=3.5, 𝑞𝜋(start,left)=2.5, 𝑣𝜋(start)=3$
-- $𝐴𝜋(start,right)=+0.5$
+- down, 0
+
+- With $𝑏=𝑣𝜋$, the weight estimates the advantage:
+- $𝐴𝜋(𝑠,𝑎)=𝑞𝜋(𝑠,𝑎)−𝑣𝜋(𝑠)$
+- $𝔼𝜋[𝐺𝑡−𝑣𝜋(𝑆𝑡)∣𝑆𝑡=𝑠,𝐴𝑡=𝑎]=𝐴𝜋(𝑠,𝑎)$
+
+- It can replace $𝑞𝜋$ in the theorem, because $𝑣𝜋(𝑆𝑡)$ is a baseline:
+- $∇𝐽(𝜽)=𝔼𝜋𝜽𝑡=0𝑇−1𝛾𝑡𝐴𝜋𝜽(𝑆𝑡,𝐴𝑡)∇ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
+
+- Find (with $𝜃=0, 𝛾=1$) the action values, the value and the two advantages in Start.
+
+- $𝑞𝜋$: up 2 + 3 = 5, down 2 + 1 = 3. $𝑣𝜋$ = ½(5) + ½(3) = 4. Advantages: up +1, down −1.
+- Both actions from Start earn +2 immediately. Down has advantage −1.
 
 **Notes:**
 
-> B07. Start action values include the first reward 2 and half the expected final reward. The two exact advantages are
-> +0.5 and −0.5; their policy-weighted mean is zero. On B01's particular right–left episode the centered return at start
-> is 3 − 3 = 0. An action with positive advantage can produce this sample. Returning to D07a, the advantage can replace
-> the action value in the same discounted sum because the subtracted state value is a baseline.
+> C07. Positive advantage: more likely; negative: less likely. The advantages average to zero under the policy,
+> ½(+1) + ½(−1) = 0. For one episode, G_0 − v^π(Start) is only a sample of the advantage: after up and down it is 4 − 4 = 0,
+> although up's advantage is +1.
 >
-> Equation sources (LaTeX): A^{\pi}(s,a)=q^{\pi}(s,a)-v^{\pi}(s) | \mathbb{E}_{\pi}[G_t-v^{\pi}(S_t)\mid S_t=s,A_t=a]=A^{\pi}(s,a) | \theta=0 | v^{\pi}(\text{upper})=3,\quad v^{\pi}(\text{lower})=1 | q^{\pi}(\text{start},\text{right})=3.5,\quad q^{\pi}(\text{start},\text{left})=2.5,\quad v^{\pi}(\text{start})=3 | A^{\pi}(\text{start},\text{right})=+0.5
+> Equation sources (LaTeX): b=v^{\pi} | A^{\pi}(s,a)=q^{\pi}(s,a)-v^{\pi}(s) | \mathbb{E}_{\pi}[G_t-v^{\pi}(S_t)\mid S_t=s,A_t=a]=A^{\pi}(s,a) | q^{\pi} | v^{\pi}(S_t) | \nabla J(\boldsymbol{\theta})=\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[\sum_{t=0}^{T-1}\gamma^tA^{\pi_{\boldsymbol{\theta}}}(S_t,A_t)\nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right] | \theta=0,\ \gamma=1 | v^{\pi}
 >
-> Target: 6 min. Sources: old P45 (advantage), constructed (check_policy_gradients_claude.py §9).
+> Target: 4 min (estimate, 2026-11-26, instructor 2026-11-26; session 7.2, running total 42 min). Sources: old P45 (advantage), check_policy_gradients_claude.py §11.
 
-## 31. B08 — Learn the baseline and update the policy
+## 50. C08a — REINFORCE with a learned baseline
+
+*Image `native:pic:46:Picture 3`*
+
+- We do not know $𝑣𝜋$. Learn $𝑣̂(𝑠,𝐰)$ from the returns, as in Monte Carlo value approximation
+- Then use $𝐺𝑡−𝑣̂(𝑆𝑡,𝐰)$ as the weight on the score
+
+**Notes:**
+
+> C08a. Two sets of parameters and two step sizes: w for the baseline, θ for the policy. The book writes the step sizes with
+> superscripts, and calls the difference G − v̂ "δ"; it is not yet the TD error. The box updates inside the loop.
+>
+> Equation sources (LaTeX): v^{\pi} | \hat{v}(s,\mathbf{w}) | G_t-\hat{v}(S_t,\mathbf{w})
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.2, running total 44 min). Sources: old P46 (book box printed 330 / PDF 352), book §13.4 printed 329–330.
+
+## 51. C08 — Learn the baseline and update the policy
 
 - Value fit
 
 - Actor update
 
-- Question: which quantity gets a gradient from each loss?
+- Question: which parameters does each of the two updates change?
 
-- Freeze the current predictions for use in the actor weights.
-- Train $𝑣̂(𝑠,w)$ by minimizing the mean of
-- $12𝐺𝑡-𝑣̂(𝑆𝑡,w)2$
+- Make $𝑣̂(𝑆𝑡,𝐰)$ close to the observed $𝐺𝑡$: minimize the mean of
+- $12𝐺𝑡−𝑣̂(𝑆𝑡,𝐰)2$
 
-- Use the frozen numbers in
-- $𝐴̂𝑡=𝐺𝑡-𝑣̂(𝑆𝑡,w)$
-- $θ←θ+𝛼θ𝑡𝛾𝑡𝐴̂𝑡 ∇θlog 𝜋(𝐴𝑡∣𝑆𝑡,θ)$
+- Treat the difference as a number:
+- $𝐴̂𝑡=𝐺𝑡−𝑣̂(𝑆𝑡,𝐰)$
+- $𝜽←𝜽+𝛼𝜽𝑡𝛾𝑡𝐴̂𝑡 ∇𝜽ln 𝜋(𝐴𝑡∣𝑆𝑡,𝜽)$
 
-**Notes:**
-
-> B08. For this update use baseline predictions from before this rollout was collected. Save those predictions, then fit
-> the baseline to the returns for future rollouts using its own step size α_w. The policy loss is the negative sum of
-> γ^t Â_t log π; stop gradients through Â_t. Differentiation of that loss changes the policy parameters. Separate value
-> regression changes w. Simply detaching a prediction fitted to the very same sampled actions does not remove statistical
-> dependence on those actions. The episode remains the sampling unit for averaging actor sums.
->
-> Equation sources (LaTeX): \hat{v}(s,\mathbf{w}) | \frac{1}{2}\left[G_t-\hat{v}(S_t,\mathbf{w})\right]^2 | \hat{A}_t=G_t-\hat{v}(S_t,\mathbf{w}) | \boldsymbol{\theta}\leftarrow\boldsymbol{\theta}+\alpha_{\boldsymbol{\theta}}\sum_t\gamma^t\hat{A}_t\ \nabla_{\boldsymbol{\theta}}\log\ \pi(A_t\mid S_t,\boldsymbol{\theta})
->
-> Target: 6 min. Sources: old P46 (REINFORCE with baseline, two columns), book box printed 330 / PDF 352, A3 starter; review R05.
-
-## 32. B09 — Can the actor learn after one transition?
-
-- Start
-
-- right: 2
-
-- Upper
-
-- what was expected here
-
-- how the sampled action's continuation is judged
-
-- Question: which prediction can depend on the action through the next state?
-
-- $𝛿𝑡=𝑅𝑡+1+𝛾𝑣̂(𝑆𝑡+1,w)-𝑣̂(𝑆𝑡,w)$
-
-- With the true state values:
-- $𝔼𝜋[𝛿𝑡∣𝑆𝑡=𝑠,𝐴𝑡=𝑎]=𝐴𝜋(𝑠,𝑎)$
+- The value fit changes $𝐰$ only; the actor update changes $𝜽$ only.
+- In the actor update $𝑣̂$ is a fixed number: no gradient flows back into the baseline.
 
 **Notes:**
 
-> B09. The expected reward plus discounted true successor value gives q^π(s, a) by the Bellman equation. Subtract the state
-> value to obtain the advantage. The actor can use γ^t δ_t ∇_θ log π(A_t | S_t, θ) immediately. Set terminal value to
-> zero. Second psychology cue: a prediction error measures how far the outcome departs from expectation; the same idea
-> appears in models of conditioning. Approximation errors in the successor estimate can be systematically different after
-> different actions.
+> C08. Use predictions made before this episode was collected, then fit the baseline to its returns for later episodes, with
+> its own step size α_w. The policy loss in code is −Σ_t γ^t Â_t ln π; stop gradients through Â_t (A3's "accidental baseline
+> gradient"). Detaching a prediction fitted to the very same actions does not remove its dependence on them.
 >
-> Equation sources (LaTeX): \delta_t=R_{t+1}+\gamma\hat{v}(S_{t+1},\mathbf{w})-\hat{v}(S_t,\mathbf{w}) | \mathbb{E}_{\pi}[\delta_t\mid S_t=s,A_t=a]=A^{\pi}(s,a)
+> Equation sources (LaTeX): \hat{v}(S_t,\mathbf{w}) | G_t | \frac{1}{2}\left[G_t-\hat{v}(S_t,\mathbf{w})\right]^2 | \hat{A}_t=G_t-\hat{v}(S_t,\mathbf{w}) | \boldsymbol{\theta}\leftarrow\boldsymbol{\theta}+\alpha_{\boldsymbol{\theta}}\sum_t\gamma^t\hat{A}_t\ \nabla_{\boldsymbol{\theta}}\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta}) | \mathbf{w} | \boldsymbol{\theta} | \hat{v}
 >
-> Target: 6 min. Sources: old P48 (why bootstrap), P51 (conditional-mean identity), book §13.5 printed 331 / PDF 353; §14.2, policy_gradients D12.
+> Target: 4 min (estimate, 2026-11-26; session 7.2, running total 48 min). Sources: old P46 (REINFORCE with baseline), book box printed 330 / PDF 352, A3 starter.
 
-## 33. B10 — Can a critic reverse the update?
+## 52. B06 — What would count as faster learning?
 
-- Critic predictions: start 3, upper 0, lower 3
+*Image `yaml:pictures.0`*
 
-| First action | True action value | One-step target using this critic |
+- Question: compare the two curves up to episode 400. Did both learners take the same number of steps?
+
+- No. Each step costs 1, so a return of −60 means 60 steps, and the steps up to episode 400 are the area above each curve. Red has used more interactions for the same number of episodes.
+
+- Sutton and Barto, Fig. 13.2, p. 330.
+
+- Environment: the short corridor of Example 13.1 (our corridor example)
+
+**Notes:**
+
+> B06. Compare the curves up to episode 400: the height at one episode is minus that episode's mean length; the area above the curve up to 400 is the cumulative number of steps. The question is about the two budgets, not about convergence: at episode 400 red is still below green. With a cost of 1 per step and γ = 1, an episode's return is minus its length, so red's early returns of −60 to −90 are 60 to 90 steps, and the steps are the area above the curve. The step sizes also differ. Placed after the learned baseline, which the green curve uses. The plot reports episode return averaged over 100 runs on the short corridor. It shows a learned value baseline can
+> accelerate learning in this example. The green baseline curve uses actor step size 2^-9 and value step size 2^-6. The
+> red plain REINFORCE curve uses 2^-13, its best setting among the powers of two compared for plain REINFORCE. The gray
+> horizontal line marks the optimal start value. Ask what these different step sizes allow us to conclude about the two
+> training procedures. Equal episode counts can entail different numbers of transitions. For A3, match environment
+> interactions, separate evaluation episodes from training, and examine seed-to-seed spread. The fixed-policy variance
+> measured on "Same expected update, different spread" and the training performance plotted here answer different questions.
+>
+> Step sizes: the policy step size with the baseline is 16 times larger (2^-9 against 2^-13). Both were chosen with care: plain REINFORCE was tuned (best power of two, Fig. 13.1), while the book does not say how the baseline version's 2^-9 and 2^-6 were picked. So the figure compares two tuned procedures rather than isolating the baseline; tuning and selection need the same care for every method compared (A3). In general, though, reducing the variance of the gradient estimate is also what allows a larger step size, so part of the baseline's gain shows up as a larger usable step size (the book says only that high variance means slow learning, p. 329; the step-size link is our reasoning).
+>
+> Target: 4 min (estimate, 2026-11-26; session 7.2, running total 52 min). Sources: book Fig. 13.2 printed 330 / PDF 352 (crop), policy_gradients D7; review R04.
+
+## 53. C09a — From a baseline to a critic
+
+- REINFORCE does not bootstrap and waits for the end of the episode since $𝐺𝑡$ needs all later rewards.
+- We have seen, since model free prediction, that bootstrapped targets can be used right away, with less variance and some bias
+- Can we do the same for the policy update?
+
+- Actor: the policy $𝜋(𝑎∣𝑠,𝜽)$, which chooses the actions
+- Critic: a learned value $𝑣̂(𝑠,𝐰)$ that also judges where the action led
+- A baseline is used for $𝑆𝑡$ only. A critic is used for $𝑆𝑡$ and $𝑆𝑡+1$.
+
+**Notes:**
+
+> C09a. The actor and the critic were named on the comparison slide at the start of 7.1; this is the first use. The distinction
+> in the last line is the book's: a baseline is computed before the action and cannot judge it.
+>
+> Equation sources (LaTeX): G_t | \pi(a\mid s,\boldsymbol{\theta}) | \hat{v}(s,\mathbf{w}) | S_t | S_{t+1}
+>
+> Target: 2 min (estimate, 2026-11-26; session 7.2, running total 54 min). Sources: old P48 ("Remember the critic"), book §13.5 printed 331 / PDF 353.
+
+## 54. C09 — Can the actor learn after one transition?
+
+- Our example, Start, up: 2 + 3 − 4 = +1, the advantage of up, after one step.
+
+- Question: which of the two predictions depends on the action that was chosen?
+
+- Use the TD error as the weight on the score:
+- $𝛿𝑡=𝑅𝑡+1+𝛾𝑣̂(𝑆𝑡+1,𝐰)−𝑣̂(𝑆𝑡,𝐰)$
+
+- If the critic were exact, $𝑣̂=𝑣𝜋$:
+- $𝔼𝜋[𝛿𝑡∣𝑠,𝑎]=𝔼𝜋[𝑅𝑡+1+𝛾𝑣𝜋(𝑆𝑡+1)∣𝑠,𝑎]−𝑣𝜋(𝑠)$
+- $=𝑞𝜋(𝑠,𝑎)−𝑣𝜋(𝑠)=𝐴𝜋(𝑠,𝑎)$
+
+- $𝑣̂(𝑆𝑡+1,𝐰)$: the action decides the next state. An error there is not a baseline.
+
+**Notes:**
+
+> C09. The middle step is the Bellman equation for q^π. The value after the last step is zero. The actor can update right away
+> with γ^t δ_t ∇_θ ln π(A_t | S_t, θ). Second psychology line: a prediction error measures how far the outcome departs from
+> expectation, the idea behind models of conditioning (book §14.2). 2 + 3 − 4 uses γ = 1.
+>
+> Equation sources (LaTeX): \delta_t=R_{t+1}+\gamma\hat{v}(S_{t+1},\mathbf{w})-\hat{v}(S_t,\mathbf{w}) | \hat{v}=v^{\pi} | \mathbb{E}_{\pi}[\delta_t\mid s,a]=\mathbb{E}_{\pi}[R_{t+1}+\gamma v^{\pi}(S_{t+1})\mid s,a]-v^{\pi}(s) | =q^{\pi}(s,a)-v^{\pi}(s)=A^{\pi}(s,a) | \hat{v}(S_{t+1},\mathbf{w})
+>
+> Target: 4.5 min (estimate, 2026-11-26, instructor 2026-11-26; session 7.2, running total 58.5 min). Sources: old P51 (TD error as advantage, step by step), book §13.5 printed 331 / PDF 353; §14.2.
+
+## 55. C10 — Can a critic reverse the update?
+
+| First action | True action value | One-step target with this critic |
 | --- | --- | --- |
-| Right → upper | 3.5 |  |
-| Left → lower | 2.5 |  |
+| up → High | 5 |  |
+| down → Low | 3 |  |
 
-| First action | True action value | One-step target using this critic |
+| First action | True action value | One-step target with this critic |
 | --- | --- | --- |
-| Right → upper | 3.5 | 2 + ½(0) = 2 |
-| Left → lower | 2.5 | 2 + ½(3) = 3.5 |
+| up → High | 5 | 2 + 0 = 2 |
+| down → Low | 3 | 2 + 3 = 5 |
+
+| Expected update at θ = 0 | First decision | Second decision | Total |
+| --- | --- | --- | --- |
+| With the true values | ½(5 − 4)(½) + ½(3 − 4)(−½) = ½ | ½ | +1 |
+| With this critic | ½(2 − 4)(½) + ½(5 − 4)(−½) = −¾ | ½ | −¼ |
 
 - Question: which first action does this critic favor?
 
-- Left.
+- Down, the worse one.
 
-- Next (8.1): after observing a transition, how should the critic learn and how should the actor use its judgment?
+- The second decision ends the episode: the critic's error acts as a baseline and cancels on average.
 
-- Expected update to the shared preference at $𝜃=0$
-- True gradient +0.5; using this critic −0.125
+- Next week: how should the critic learn, and how should the actor use it?
+
+- A poor critic, $𝛾=1$: Start 4 (correct), High 0 (true 3), Low 3 (true 1)
 
 **Notes:**
 
-> B10. Early predictions suffice for the error. The same current-state subtraction applies to both first actions. Exact
-> first-decision contribution: ½[(3.5−3)(+½)+(2.5−3)(−½)] = +0.25. With the critic: ½[(2−3)(+½)+(3.5−3)(−½)] = −0.375. At
-> the final decision the successor is terminal, so the error in the current branch value acts only as a state baseline.
-> The expected final contribution, including the outer ½ discount, is +0.25 for either critic. Totals are +0.5 and −0.125.
-> Keep the arithmetic supporting the second contribution in notes; students need only predict the changed ranking and
-> explain where the error enters. This example motivates 8.1's full update.
+> C10. Such predictions are possible early in learning. The target for up is 2 + v̂(High) = 2, for down 2 + v̂(Low) = 5. The
+> value of Start is subtracted from both and does not matter. Second decision: the next state is the end, with value 0, so
+> the error in v̂(High) or v̂(Low) is an error in the current state's value, a baseline; the expected contribution is ½ for
+> either critic. Totals: +1 and −¼, so this critic turns the update around. A wrong baseline costs variance; a wrong critic
+> can cost the direction.
 >
-> Equation sources (LaTeX): \theta=0
+> Equation sources (LaTeX): \gamma=1
 >
-> Target: 6 min. Sources: old P59 (bias, rebuilt with numbers), constructed (check_policy_gradients_claude.py §9; review R01).
+> Target: 3.5 min (estimate, 2026-11-26, instructor 2026-11-26; session 7.2, running total 62 min). Sources: old P59 (bias in actor–critic, with numbers), check_policy_gradients_claude.py §11.
 
-## 34. ADM — Project formulation and design checkpoint
+## 56. ADM — Project formulation and design checkpoint (hidden)
 
 - Bring:
 - a runnable environment or data pipeline
@@ -940,7 +1370,7 @@ SHA-256 `fea8b056def5d0f107286f32ad7fcfb4a82cee088b65e06d461ca651095789bd`
 
 **Notes:**
 
-> ADM. Five administrative minutes, separate from the 58 teaching minutes. Use the balance of the slot for checkpoint
+> ADM. Five administrative minutes, separate from the 62 teaching minutes (D30). Use the balance of the slot for checkpoint
 > questions.
 >
 > Target: 0 min. Sources: decisions/project_decisions.md, formulation/design.

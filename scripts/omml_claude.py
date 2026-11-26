@@ -29,9 +29,9 @@ SYMBOLS = {
     'cdots': '⋯', 'to': '→', 'times': '×', 'in': '∈', 'leq': '≤', 'geq': '≥', 'neq': '≠', 'approx': '≈',
     'cdot': '·', 'pm': '±', 'quad': ' ', 'qquad': '  ', ',': ' ', ';': ' ', ' ': ' ',
     '{': '{', '}': '}', 'lvert': '|', 'rvert': '|', 'prime': '′', 'leftarrow': '←', 'sum': '∑',
-    'nabla': '∇', 'top': '⊤', 'sim': '∼', 'rightarrow': '→', 'll': '≪', 'gg': '≫', 'partial': '∂',
+    'nabla': '∇', 'top': '⊤', 'sim': '∼', 'rightarrow': '→', 'll': '≪', 'gg': '≫', 'partial': '∂', 'propto': '∝', 'Delta': 'Δ',
 }
-UPRIGHT_CMDS = {'Pr': 'Pr', 'max': 'max', 'min': 'min', 'lim': 'lim', 'arg': 'arg', 'log': 'log', 'exp': 'exp'}
+UPRIGHT_CMDS = {'Pr': 'Pr', 'max': 'max', 'min': 'min', 'lim': 'lim', 'arg': 'arg', 'log': 'log', 'ln': 'ln', 'exp': 'exp'}
 CAL = {c: ch for c, ch in zip('ABCDEFGHIJKLMNOPQRSTUVWXYZ', '𝒜ℬ𝒞𝒟ℰℱ𝒢ℋℐ𝒥𝒦ℒℳ𝒩𝒪𝒫𝒬ℛ𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵')}
 EQ_THEME_COLOR = 'accent5'        # #4472C4 in the course template
 BB = {'E': '𝔼', 'R': 'ℝ', 'N': 'ℕ', 'P': 'ℙ'}
@@ -113,7 +113,7 @@ class Parser:
                 return (v,)
             if v == 'boldsymbol':                          # bold Greek vector, e.g. \\boldsymbol{\\theta}
                 name = self.raw_group().lstrip('\\')
-                return ('b', SYMBOLS.get(name, name))
+                return ('bi', SYMBOLS.get(name, name))       # bold italic, as the book prints it (2026-11-24)
             if v == 'sqrt':
                 return ('rad', self.group())
             if v == 'left':                                # growing delimiters: \\left[ ... \\right]
@@ -167,6 +167,7 @@ def _italic(text):
     return ''.join(out)
 
 
+BOLD_ITALIC = {'θ': '𝜽', 'φ': '𝝋', 'μ': '𝝁'}
 GREEK_ITALIC = {'α': '𝛼', 'β': '𝛽', 'γ': '𝛾', 'δ': '𝛿', 'ε': '𝜀', 'θ': '𝜃', 'λ': '𝜆', 'μ': '𝜇', 'π': '𝜋',
                 'ρ': '𝜌', 'σ': '𝜎', 'τ': '𝜏'}
 
@@ -184,11 +185,11 @@ def _rpr(size, color, italic=False):
     return r
 
 
-def _run(text, upright, size, color, bold=False):
+def _run(text, upright, size, color, bold=False, slant=False):
     r = etree.Element(M + 'r')
     if upright or bold:
-        mp = etree.SubElement(r, M + 'rPr'); etree.SubElement(mp, M + 'sty', {M + 'val': 'b' if bold else 'p'})
-    rp = _rpr(size, color, italic=not upright and not bold)
+        mp = etree.SubElement(r, M + 'rPr'); etree.SubElement(mp, M + 'sty', {M + 'val': 'bi' if slant else 'b' if bold else 'p'})
+    rp = _rpr(size, color, italic=slant or (not upright and not bold))
     if bold:
         rp.set('b', '1')
     r.append(rp)
@@ -207,6 +208,8 @@ def _emit(items, parent, size, color):
             _emit(it[1], parent, size, color)
         elif kind == 'b':
             parent.append(_run(it[1], False, size, color, bold=True))
+        elif kind == 'bi':
+            parent.append(_run(BOLD_ITALIC.get(it[1], it[1]), False, size, color, bold=True, slant=True))
         elif kind == 'acc':
             el = etree.SubElement(parent, M + 'acc')
             pr = etree.SubElement(el, M + 'accPr'); etree.SubElement(pr, M + 'chr', {M + 'val': it[1]})

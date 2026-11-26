@@ -1,0 +1,484 @@
+# Week 7 deck `policy_gradients`: example slides E1–E8 (instructor-approved reorder, 2026-11-24). Claude's renderer input,
+# for inserting into the instructor-edited deck once. Not maintained: the PPTX is the source.
+# Numbers: scripts/check_policy_gradients_claude.py §10. Timing not set (the week is being redesigned).
+
+deck:
+  template: course/templates/lecture_template_claude.pptx
+  output: course/lectures/week07/policy_gradients_example_claude.pptx
+  preview: output/lectures/week07/policy_gradients_example_claude_preview.png
+  session_id: reinforce
+  qa_minutes: 0
+  title: Policy gradients (example slides)
+  author: Barış Akgün
+  term: Fall 2026
+
+tree: &tree
+  - {box: [0.35, 2.45, 1.15, 0.6], text: 'Start', size: 18}
+  - {box: [2.95, 1.35, 1.15, 0.6], text: 'High', size: 18}
+  - {box: [2.95, 3.6, 1.15, 0.6], text: 'Low', size: 18}
+  - {line: [1.5, 2.6, 2.95, 1.75], arrow: true, color: 'C00000', weight: 2}
+  - {line: [1.5, 2.9, 2.95, 3.8], arrow: true, color: '2F5597', weight: 2}
+  - {line: [4.1, 1.55, 5.3, 1.2], arrow: true, color: 'C00000', weight: 2}
+  - {line: [4.1, 1.75, 5.3, 2.2], arrow: true, color: '2F5597', weight: 2}
+  - {line: [4.1, 3.8, 5.3, 3.4], arrow: true, color: 'C00000', weight: 2}
+  - {line: [4.1, 4.0, 5.3, 4.4], arrow: true, color: '2F5597', weight: 2}
+  - {label: 'End', box: [5.3, 1.02, 0.7, 0.35], size: 16}
+  - {label: 'End', box: [5.3, 2.02, 0.7, 0.35], size: 16}
+  - {label: 'End', box: [5.3, 3.22, 0.7, 0.35], size: 16}
+  - {label: 'End', box: [5.3, 4.22, 0.7, 0.35], size: 16}
+  - {label: 'up, +2', box: [1.2, 1.78, 1.2, 0.32], size: 16}
+  - {label: 'down, +2', box: [1.1, 3.5, 1.3, 0.32], size: 16}
+  - {label: 'up, +4', box: [4.1, 0.98, 1.2, 0.32], size: 16}
+  - {label: 'down, +2', box: [4.05, 2.15, 1.3, 0.32], size: 16}
+  - {label: 'up, +2', box: [4.1, 3.2, 1.2, 0.32], size: 16}
+  - {label: 'down, 0', box: [4.05, 4.35, 1.3, 0.32], size: 16}
+slides:
+  - id: E1
+    kind: math
+    title: A small example we can solve exactly
+    drawing:
+      - *tree
+    body_box: [6.4, 1.1, 6.7, 3.9]
+    size: 20
+    body:
+      - 'Two decisions, then the episode ends'
+      - 'Two actions in every state: **up** and **down**'
+      - 'Each arrow: the action and its reward. No randomness in the environment; $\gamma=1$'
+      - 'As in the corridor, the states look the same to the policy: one preference $\theta$ for up, 0 for down, everywhere'
+      - 'Write $p$ for the probability of up:'
+      - {eq: 'p=\pi(\text{up}\mid s,\theta)=\frac{e^{\theta}}{1+e^{\theta}}', size: 22}
+    blocks:
+      - box: [0.4, 5.35, 12.6, 0.6]
+        size: 22
+        items:
+          - {text: '**Question:** which policy is best? What will a gradient method have to do to $\theta$?'}
+      - box: [0.4, 6.0, 12.6, 0.6]
+        size: 22
+        items:
+          - {text: 'Up is better in every state, so $p\rightarrow1$: increase $\theta$.'}
+    reveal: ['yaml:blocks.1']
+    minutes: 0
+    sources: ['instructor-approved reorder, 2026-11-24', 'replaces D01 (hidden)']
+    notes: |
+      E1. Introduces the example used through the derivation. Why we want it: finite differences treated each run as one
+      number; here we can list every possible episode, so every result can be checked exactly. Purpose of each part: two
+      decisions, so that a later reward can depend on an earlier action; one shared parameter, so that the gradient is one
+      number. The same shared preference as in S02's corridor. γ = 1 until the last slide of the block.
+
+  - id: E2
+    kind: math
+    title: What is this policy worth?
+    tables:
+      - box: [0.6, 1.25, 8.2]
+        size: 22
+        row_h: 0.62
+        align_left: true
+        widths: [3, 3, 2]
+        header: ['Episode', 'Probability', '$G_0$']
+        rows:
+          - ['up, up', '', '']
+          - ['up, down', '', '']
+          - ['down, up', '', '']
+          - ['down, down', '', '']
+      - box: [0.6, 1.25, 8.2]
+        size: 22
+        row_h: 0.62
+        align_left: true
+        widths: [3, 3, 2]
+        header: ['Episode', 'Probability', '$G_0$']
+        rows:
+          - ['up, up', '$p^2$', '2 + 4 = 6']
+          - ['up, down', '$p(1−p)$', '2 + 2 = 4']
+          - ['down, up', '$(1−p)p$', '2 + 2 = 4']
+          - ['down, down', '$(1−p)^2$', '2 + 0 = 2']
+    blocks:
+      - box: [9.1, 1.25, 4.0, 2.6]
+        size: 22
+        items:
+          - {text: 'The objective is the expected return from Start: **probability × return, summed over the episodes.**'}
+      - box: [0.6, 4.6, 12.1, 0.9]
+        size: 24
+        eq_size: 26
+        items:
+          - {eq: 'J(\theta)=6p^2+4p(1-p)+4(1-p)p+2(1-p)^2=2+4p'}
+      - box: [0.6, 5.5, 12.1, 1.2]
+        size: 24
+        eq_size: 24
+        items:
+          - {eq: '\frac{dp}{d\theta}=p(1-p),\quad\nabla J(\theta)=4p(1-p),\quad\text{at}\ \theta=0:\ \ \nabla J=1'}
+    reveal: ['yaml:tables.1', 'yaml:blocks.1', 'yaml:blocks.2']
+    minutes: 0
+    sources: ['check_policy_gradients_claude.py §10']
+    notes: |
+      E2. Connects to slide 16: J is the value of the start state. Give students time to fill in the table. The gradient at
+      θ = 0 is 1: remember this number, every estimator that follows should average to it. We could do this only because we
+      know the environment and can list all episodes. dp/dθ = p(1 − p) follows from differentiating e^θ/(1 + e^θ).
+
+  - id: E3a
+    kind: math
+    title: The score in our example
+    body_box: [0.6, 1.2, 12.1, 2.4]
+    size: 24
+    eq_size: 26
+    body:
+      - {text: 'Our policy is a linear softmax with one feature:'}
+      - {eq: 'x(s,\text{up})=1,\qquad x(s,\text{down})=0'}
+      - {text: 'The feature of the action taken, minus the average feature under the policy:'}
+    blocks:
+      - box: [0.6, 3.5, 12.1, 1.8]
+        size: 24
+        eq_size: 26
+        items:
+          - {eq: '\nabla\ln\ \pi(\text{up}\mid s,\theta)=1-p'}
+          - {eq: '\nabla\ln\ \pi(\text{down}\mid s,\theta)=0-p=-p'}
+      - box: [0.6, 5.4, 12.1, 0.6]
+        size: 24
+        items:
+          - {text: '**Question:** at $\theta=0$, what are the two scores? What does a step along each one do to $p$?'}
+      - box: [0.6, 6.1, 12.1, 0.6]
+        size: 24
+        items:
+          - {text: '+½ and −½. Each step makes the action that was taken more likely.'}
+    reveal: ['yaml:blocks.0', 'yaml:blocks.2']
+    minutes: 0
+    sources: ['replaces the score part of D02b (hidden)', 'linear softmax score slide']
+    notes: |
+      E3a. The average feature is 1·p + 0·(1 − p) = p. Direct derivative as a check: ln π(up) = θ − ln(1 + e^θ), derivative
+      1 − e^θ/(1 + e^θ) = 1 − p; ln π(down) = −ln(1 + e^θ), derivative −p.
+
+  - id: E3b
+    kind: math
+    title: 'One decision: check the gradient by hand'
+    tables:
+      - box: [1.0, 1.25, 11.3]
+        size: 20
+        row_h: 0.6
+        align_left: true
+        widths: [2.6, 2.2, 1.8, 1.8, 2.9]
+        header: ['Action in High', 'Probability', 'Reward', 'Score', 'Reward × score']
+        rows:
+          - ['up', '½', '4', '+½', '']
+          - ['down', '½', '2', '−½', '']
+      - box: [1.0, 1.25, 11.3]
+        size: 20
+        row_h: 0.6
+        align_left: true
+        widths: [2.6, 2.2, 1.8, 1.8, 2.9]
+        header: ['Action in High', 'Probability', 'Reward', 'Score', 'Reward × score']
+        rows:
+          - ['up', '½', '4', '+½', '**2**']
+          - ['down', '½', '2', '−½', '**−1**']
+    blocks:
+      - box: [0.6, 0.85, 12.1, 0.4]
+        size: 18
+        items:
+          - {text: 'Suppose the episode starts in High, so only the last decision is left. $\theta=0$'}
+      - box: [0.6, 3.3, 12.1, 1.1]
+        size: 22
+        eq_size: 24
+        items:
+          - {eq: '\nabla J(\theta)=\sum_a\pi(a)\ \mathcal{R}(a)\ \nabla\ln\ \pi(a)=p\cdot4(1-p)+(1-p)\cdot2(-p)=2p(1-p)'}
+      - box: [0.6, 4.5, 12.1, 1.1]
+        size: 22
+        eq_size: 24
+        items:
+          - {eq: 'p=\frac{1}{2}:\quad\frac{1}{2}(2)+\frac{1}{2}(-1)=\frac{1}{2}'}
+      - box: [0.6, 5.7, 12.1, 1.1]
+        size: 22
+        items:
+          - {text: 'One sample gives 2 or −1. Neither is the gradient; their average is. Both rewards are positive, so each sample pushes toward the action that was taken.'}
+    reveal: ['yaml:tables.1', 'yaml:blocks.1', 'yaml:blocks.2', 'yaml:blocks.3']
+    minutes: 0
+    sources: ['replaces D02a and D02b (hidden)', 'check_policy_gradients_claude.py §10']
+    notes: |
+      E3b. Here J is the value of starting in High: 4p + 2(1 − p) = 2 + 2p, whose derivative 2p(1 − p) agrees. Sampling down,
+      the worse action, makes it more likely; it is right only on average, because up's push is larger.
+
+  - id: E5a
+    kind: math
+    title: How likely is an episode?
+    drawing:
+      - *tree
+    body_box: [6.3, 1.1, 6.8, 2.6]
+    size: 20
+    eq_size: 20
+    body:
+      - {text: 'An episode $\tau$: its states and actions.'}
+      - {eq: '\Pr\{\tau\mid\boldsymbol{\theta}\}=\Pr\{s_0\}\prod_{t=0}^{T-1}\pi(a_t\mid s_t,\boldsymbol{\theta})\ \mathcal{T}(s_t,a_t,s_{t+1})'}
+      - {eq: 'G_0(\tau)=\sum_{t=0}^{T-1}\gamma^t\ \mathcal{R}(s_t,a_t)'}
+    blocks:
+      - box: [6.3, 4.0, 6.8, 1.0]
+        size: 20
+        eq_size: 20
+        items:
+          - {text: 'Start, up, High, down:'}
+          - {eq: '1\cdot p\cdot1\cdot(1-p)\cdot1=p(1-p)'}
+      - box: [0.4, 5.2, 12.6, 0.6]
+        size: 22
+        items:
+          - {text: '**Question:** which of these factors contain the policy parameters?'}
+      - box: [0.4, 5.85, 12.6, 0.6]
+        size: 22
+        items:
+          - {text: 'Only $\pi$. Neither $\mathcal{T}$ nor $\mathcal{R}$ depends on $\boldsymbol{\theta}$.'}
+    footnote: '$\tau$ is an episode (trajectory) here; Week 6 used $\tau$ for the Polyak averaging rate.'
+    reveal: ['yaml:blocks.0', 'yaml:blocks.2']
+    minutes: 0
+    sources: ['replaces D04a (hidden), with 𝒯 and ℛ instead of ℳ (instructor, 2026-11-24)', 'E2 table']
+    notes: |
+      E5a. Why we want this: J(θ) is a sum over episodes of probability × return, and only the probability depends on θ. The
+      factors are the start (1), the two policy factors and the two deterministic transitions (1). ℛ(s, a) is the expected
+      reward, so J is unchanged when rewards are random; the estimator can use the sampled rewards without changing its
+      mean.
+
+  - id: E5b
+    kind: math
+    title: Differentiate the objective over episodes
+    body_box: [0.6, 1.1, 12.1, 0.9]
+    size: 22
+    eq_size: 24
+    body:
+      - {eq: 'J(\boldsymbol{\theta})=\sum_{\tau}\Pr\{\tau\mid\boldsymbol{\theta}\}\ G_0(\tau)'}
+    blocks:
+      - box: [0.6, 2.1, 12.1, 1.0]
+        size: 22
+        eq_size: 24
+        items:
+          - {eq: '\nabla J(\boldsymbol{\theta})=\sum_{\tau}\Pr\{\tau\mid\boldsymbol{\theta}\}\ \nabla\ln\ \Pr\{\tau\mid\boldsymbol{\theta}\}\ G_0(\tau)'}
+      - box: [0.6, 3.15, 12.1, 1.7]
+        size: 22
+        eq_size: 22
+        items:
+          - {eq: '\nabla\ln\ \Pr\{\tau\mid\boldsymbol{\theta}\}=\nabla\ln\ \Pr\{s_0\}+\sum_t\nabla\ln\ \pi(a_t\mid s_t,\boldsymbol{\theta})+\sum_t\nabla\ln\ \mathcal{T}(s_t,a_t,s_{t+1})'}
+          - {eq: '=0+\sum_t\nabla\ln\ \pi(a_t\mid s_t,\boldsymbol{\theta})+0'}
+      - box: [0.6, 5.3, 12.1, 1.2]
+        size: 22
+        eq_size: 24
+        items:
+          - {eq: '\nabla J(\boldsymbol{\theta})=\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[G_0\sum_{t=0}^{T-1}\nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right]'}
+    reveal: ['yaml:blocks.0', 'yaml:blocks.1', 'yaml:blocks.2']
+    minutes: 0
+    sources: ['replaces D04b (hidden)', 'CS285 L5 pp. 5–6; CS224R L3 pp. 9–10']
+    notes: |
+      E5b. Same identity as the one-step case, applied to a whole episode. The logarithm turns the product into a sum, and the
+      start and the dynamics drop out: that is why no model is needed.
+
+  - id: E5c
+    kind: math
+    title: Check it on the four episodes
+    tables:
+      - box: [0.6, 1.2, 12.1]
+        size: 20
+        row_h: 0.6
+        align_left: true
+        widths: [2.2, 1.9, 1.4, 3.6, 3.4]
+        header: ['Episode', 'Probability', '$G_0$', 'Sum of the two scores', '$G_0$ × sum of scores']
+        rows:
+          - ['up, up', '¼', '6', '', '']
+          - ['up, down', '¼', '4', '', '']
+          - ['down, up', '¼', '4', '', '']
+          - ['down, down', '¼', '2', '', '']
+      - box: [0.6, 1.2, 12.1]
+        size: 20
+        row_h: 0.6
+        align_left: true
+        widths: [2.2, 1.9, 1.4, 3.6, 3.4]
+        header: ['Episode', 'Probability', '$G_0$', 'Sum of the two scores', '$G_0$ × sum of scores']
+        rows:
+          - ['up, up', '¼', '6', '½ + ½ = 1', '6']
+          - ['up, down', '¼', '4', '½ − ½ = 0', '0']
+          - ['down, up', '¼', '4', '−½ + ½ = 0', '0']
+          - ['down, down', '¼', '2', '−½ − ½ = −1', '−2']
+    blocks:
+      - box: [0.6, 4.6, 12.1, 0.6]
+        size: 22
+        items:
+          - {text: '$\theta=0$: the scores are +½ for up and −½ for down. Fill in the last two columns.'}
+      - box: [0.6, 5.3, 12.1, 1.1]
+        size: 24
+        eq_size: 26
+        items:
+          - {eq: '\frac{1}{4}(6+0+0-2)=1'}
+    reveal: ['yaml:tables.1', 'yaml:blocks.1']
+    minutes: 0
+    sources: ['check_policy_gradients_claude.py §10']
+    notes: |
+      E5c. The mean is 1, the gradient found on E2. No single episode gives 1.
+
+  - id: E6a
+    kind: math
+    title: Which rewards can an action influence?
+    drawing:
+      - {box: [1.2, 1.2, 1.6, 0.8], text: '$A_0$', size: 24, tint: true}
+      - {line: [2.8, 1.6, 4.2, 1.6], arrow: true, weight: 2}
+      - {box: [4.2, 1.2, 1.6, 0.8], text: '$R_1$', size: 24}
+      - {line: [5.8, 1.6, 7.2, 1.6], arrow: true, weight: 2}
+      - {box: [7.2, 1.2, 1.6, 0.8], text: '$A_1$', size: 24, tint: true}
+      - {line: [8.8, 1.6, 10.2, 1.6], arrow: true, weight: 2}
+      - {box: [10.2, 1.2, 1.6, 0.8], text: '$R_2$', size: 24}
+    body_box: [0.6, 2.35, 12.1, 1.5]
+    size: 22
+    eq_size: 24
+    body:
+      - {text: 'The second action''s term in the estimate:'}
+      - {eq: '(R_1+R_2)\ \nabla\ln\ \pi(A_1\mid S_1,\theta)'}
+    blocks:
+      - box: [0.6, 3.85, 12.1, 0.6]
+        size: 22
+        items:
+          - {text: '**Question:** which of these rewards was already received when $A_1$ was chosen?'}
+      - box: [0.6, 4.45, 12.1, 1.0]
+        size: 22
+        eq_size: 22
+        items:
+          - {text: '$R_1$, which is 2. At $\theta=0$ its part averages to $2\left[\frac{1}{2}(\frac{1}{2})+\frac{1}{2}(-\frac{1}{2})\right]=0$. Drop it and keep the reward-to-go:'}
+      - box: [0.6, 5.45, 12.1, 1.3]
+        size: 22
+        eq_size: 24
+        items:
+          - {eq: 'G_t=\sum_{k=t}^{T-1}R_{k+1},\qquad\nabla J(\boldsymbol{\theta})=\mathbb{E}_{\pi_{\boldsymbol{\theta}}}\left[\sum_{t=0}^{T-1}G_t\ \nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})\right]'}
+    reveal: ['yaml:blocks.1', 'yaml:blocks.2']
+    minutes: 0
+    sources: ['replaces D05a–D05b (hidden), γ = 1', 'CS285 L5 p. 18; CS224R L3 p. 14']
+    notes: |
+      E6a. Given the history before A_1, the earlier reward is fixed and the score averages to zero, so the product averages to
+      zero. It is the average that vanishes, not each sample. γ = 1 here; the discounted form adds γ^t (D06).
+
+  - id: E6b
+    kind: math
+    title: 'Same mean, less spread'
+    tables:
+      - box: [0.6, 1.2, 12.1]
+        size: 20
+        row_h: 0.6
+        align_left: true
+        widths: [2.4, 4.6, 4.6]
+        header: ['Episode', 'Full return, $G_0$ for both actions', 'Reward-to-go, $G_0$ and $G_1$']
+        rows:
+          - ['up, up', '6', '']
+          - ['up, down', '0', '']
+          - ['down, up', '0', '']
+          - ['down, down', '−2', '']
+          - ['Mean', '1', '']
+          - ['Variance', '9', '']
+      - box: [0.6, 1.2, 12.1]
+        size: 20
+        row_h: 0.6
+        align_left: true
+        widths: [2.4, 4.6, 4.6]
+        header: ['Episode', 'Full return, $G_0$ for both actions', 'Reward-to-go, $G_0$ and $G_1$']
+        rows:
+          - ['up, up', '6', '6(½) + 4(½) = 5']
+          - ['up, down', '0', '4(½) + 2(−½) = 1']
+          - ['down, up', '0', '4(−½) + 2(½) = −1']
+          - ['down, down', '−2', '2(−½) + 0(−½) = −1']
+          - ['Mean', '1', '1']
+          - ['Variance', '9', '6']
+    blocks:
+      - box: [0.6, 5.7, 12.1, 0.6]
+        size: 22
+        items:
+          - {text: 'Both columns average to the gradient, 1. Reward-to-go has the smaller variance.'}
+    reveal: ['yaml:tables.1', 'yaml:blocks.0']
+    minutes: 0
+    sources: ['check_policy_gradients_claude.py §10']
+    notes: |
+      E6b. Each entry is one episode's estimate at θ = 0: the sum over the two actions of weight × score. Variances are over the
+      four equally likely episodes. The reduction is a result for this example.
+
+  - id: E7
+    kind: math
+    title: The theorem on our example
+    tables:
+      - box: [0.4, 1.2, 12.5]
+        size: 18
+        row_h: 0.5
+        align_left: true
+        widths: [1.4, 1.2, 0.9, 1.0, 1.1, 5.6]
+        header: ['State', 'Action', '$\pi$', '$q^{\pi}$', 'Score', 'Sum over actions of $\pi$ × $q^{\pi}$ × score']
+        rows:
+          - ['Start', 'up', '½', '', '+½', '']
+          - ['', 'down', '½', '', '−½', '']
+          - ['High', 'up', '½', '4', '+½', '']
+          - ['', 'down', '½', '2', '−½', '']
+          - ['Low', 'up', '½', '2', '+½', '']
+          - ['', 'down', '½', '0', '−½', '']
+      - box: [0.4, 1.2, 12.5]
+        size: 18
+        row_h: 0.5
+        align_left: true
+        widths: [1.4, 1.2, 0.9, 1.0, 1.1, 5.6]
+        header: ['State', 'Action', '$\pi$', '$q^{\pi}$', 'Score', 'Sum over actions of $\pi$ × $q^{\pi}$ × score']
+        rows:
+          - ['Start', 'up', '½', '5', '+½', '½(5)(½) + ½(3)(−½) = ½']
+          - ['', 'down', '½', '3', '−½', '']
+          - ['High', 'up', '½', '4', '+½', '½(4)(½) + ½(2)(−½) = ½']
+          - ['', 'down', '½', '2', '−½', '']
+          - ['Low', 'up', '½', '2', '+½', '½(2)(½) + ½(0)(−½) = ½']
+          - ['', 'down', '½', '0', '−½', '']
+    blocks:
+      - box: [0.4, 4.85, 12.6, 0.6]
+        size: 22
+        items:
+          - {text: 'Every episode visits Start; High and Low are visited with probability ½ each ($\theta=0$).'}
+      - box: [0.4, 5.5, 12.6, 1.1]
+        size: 22
+        eq_size: 24
+        items:
+          - {eq: '1(\frac{1}{2})+\frac{1}{2}(\frac{1}{2})+\frac{1}{2}(\frac{1}{2})=1'}
+    reveal: ['yaml:tables.1', 'yaml:blocks.1']
+    minutes: 0
+    sources: ['check_policy_gradients_claude.py §10']
+    notes: |
+      E7. Students first find q^π(Start, up) = 2 + v^π(High) = 2 + 3 = 5 and q^π(Start, down) = 2 + 1 = 3. The weights are
+      expected visits per episode, which sum to 2. The theorem's μ^π is normalized (½, ¼, ¼); the proportionality constant is
+      the mean episode length, 2. We never differentiated the visit probabilities.
+
+  - id: E8
+    kind: math
+    title: 'REINFORCE on our example: one episode'
+    drawing:
+      - *tree
+    tables:
+      - box: [6.4, 1.2, 6.6]
+        size: 18
+        row_h: 0.55
+        align_left: true
+        widths: [0.7, 1.3, 1.1, 1.0, 1.1, 2.0]
+        header: ['$t$', 'Action', '$R_{t+1}$', '$G_t$', 'Score', '$G_t$ × score']
+        rows:
+          - ['0', 'down', '2', '', '', '']
+          - ['1', 'up', '2', '', '', '']
+      - box: [6.4, 1.2, 6.6]
+        size: 18
+        row_h: 0.55
+        align_left: true
+        widths: [0.7, 1.3, 1.1, 1.0, 1.1, 2.0]
+        header: ['$t$', 'Action', '$R_{t+1}$', '$G_t$', 'Score', '$G_t$ × score']
+        rows:
+          - ['0', 'down', '2', '4', '−½', '−2']
+          - ['1', 'up', '2', '2', '+½', '+1']
+    body_box: [6.4, 3.0, 6.7, 1.0]
+    size: 20
+    body:
+      - {text: 'Episode: Start, **down**, Low, **up**, end. $\theta=0$, $\alpha=0.1$'}
+    blocks:
+      - box: [0.4, 4.95, 12.6, 0.6]
+        size: 22
+        items:
+          - {text: '$\hat{g}=-2+1=-1,\quad\theta\leftarrow0+0.1(-1)=-0.1$. The true gradient is +1.'}
+      - box: [0.4, 5.6, 12.6, 0.6]
+        size: 22
+        items:
+          - {text: '**Question:** is something wrong?'}
+      - box: [0.4, 6.2, 12.6, 0.6]
+        size: 22
+        items:
+          - {text: 'No. The four episodes give 5, 1, −1 and −1; their mean is 1. A single episode is a noisy estimate.'}
+    reveal: ['yaml:tables.1', 'yaml:blocks.0', 'yaml:blocks.2']
+    minutes: 0
+    sources: ['replaces D08 and the first half of B01 (hidden)', 'check_policy_gradients_claude.py §10']
+    notes: |
+      E8. After the update the probability of up falls from 0.5 to about 0.475, the wrong way. This motivates the variance
+      discussion (baselines) in 7.2. Two actions are updated once, at the end of the episode, with θ fixed; the book's box
+      updates inside the loop.
