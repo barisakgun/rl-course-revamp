@@ -8,6 +8,25 @@
 - Instructor, same day ("Allow it"): a SARSA loop may select one action after a terminated transition, as the book's pseudocode does; the selection-count test accepts it. Q-learning still may not. Recorded in `a1_design_choices.sarsa_selection_after_termination`.
 - Part 3's provisional points were redistributed within its 35. No workload, lecture-minute, mastery or grade-weight change.
 
+## 2026-11-29 — Natural-gradient motivation and TRPO slide in 8.2 (`actor_critic_ppo` D7)
+
+- Authority: instructor ("I like your 4 minutes TRPO but we should add in 1 or 2 minutes of natural gradient motivation there as well with the original picture"), recorded as [actor_critic_ppo D7](lectures/actor_critic_ppo.md).
+- What changes: the `ratios` (8.2) feasibility note in `decisions/topic_decisions.yaml` adds about 6 minutes of natural-gradient motivation (old Deep PG LQR picture) and one TRPO slide stating how it bounds the average KL, with a one-parameter check on the fork. Exposure only, not assessed, no derivation. `natural_policy_gradient` and `trust_region_policy_optimization` stay in `optional_extensions`, following the 9.1 DPG/DDPG/TD3 precedent.
+- Why: A3 asks students to read approximate-KL plots, and D6 presents clipping as a practical way to keep KL small. Showing a method that explicitly limits KL gives both meaning. The fork check (δ = 0.02 gives Δθ = 0.4, against PPO's clip edge at 0.405) needs no new setup.
+- Evidence: old *9 - Deep PG* slides 14–17 and 23–24; TRPO paper (eqs. 12–14; Fisher matrix as the KL Hessian); Kakade (2001) defines the natural gradient by the Fisher metric. `analysis/topic_matrix.md` (inferred depth, not a vote): natural policy gradient covered in depth by Silver, CS285 and the old course; TRPO by CS285, the old course and Abbeel; CS234 and CS224R unknown for both.
+- Displacement and time: the step-size block grows from about 4 to about 9 minutes. Batch objective and collection loop/replay each 1 minute shorter, and 3 minutes from the 63-minute delivery allowance, so 8.2's targets are about 62 (instructor: "Use your split"). Using the allowance partly for an added topic is the instructor's explicit choice. The 59-minute allocation and segments are unchanged.
+- Prerequisites: the score and its variance (7.x), KL (defined earlier in the same block) and the surrogate (8.2) precede it.
+- Regenerated `analysis/time_budget.md`, `output/lecture_plan.md` and the session source index; the Phase 3 and Phase 4 audits pass (teaching total 1450.5 minutes, unchanged).
+
+## 2026-11-29 — Week 8 deck (`actor_critic_ppo`): instructor choices after the cross-review
+
+- Authority: instructor ("Accept all the agreed recommendations. Go with ChatGPTs suggestion on 1, yours on 2", plus the notation answers), recorded as [actor_critic_ppo D1–D5](lectures/actor_critic_ppo.md).
+- What changes:
+  - One deck for 8.1–8.2 (D1).
+  - Content choices for the first-render content (D2–D4): Week 7's down–up episode, the corridor overlay for update drift, a defined KL, the flat-clip entropy comparison, the regularized optimum as an optional reveal, and a 2-minute A2C/A3C exposure slide.
+  - Notation guide (D5): Â_{t:t+n}, Â_t^λ, D_KL, ℋ, β for the PPO entropy coefficient, and ε for the clip range (O4 resolved).
+- No scope, mastery, allocation or assessment change; the session allocations (20/18/1/20 and 15/24/10/10) stand. D6 (same day): PPO's KL-penalty version gets one line in words (clipping as a practical way to keep KL small), no formula or symbol. D8–D9 (same day): an untimed KL-direction appendix at the end of the deck, after 8.2's KL definition, taught if time allows; L and L^CLIP for the unclipped and clipped surrogates, added to the notation guide. 2026-11-30 (D10, after the first render): F for the Fisher matrix and δ_KL for TRPO's KL budget (separate from the TD error δ_t), in the guide and on R11.
+
 ## 2026-11-26 — DPG, DDPG and TD3: overview slide and appendix in 9.1
 
 - Authority: instructor ("Let's add these as appendix. We can do like we have done it for the q-learning extensions; 1 slide info + appendix for links"; placement "9.1 SAC", chosen over 8.2 when asked).

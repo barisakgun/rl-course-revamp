@@ -1,0 +1,702 @@
+# Week 8 deck `actor_critic_ppo`, session 8.2 portion (R00–EN04) and appendix (K01–K03): Claude's renderer input.
+# First draft: renderer input for the first render of this deck only (2026-11-30). Not maintained: the PPTX is the
+# source from that render on. Appended after G05 of actor_critic_ppo_claude.yaml's build (scripts/append_slides_claude.py).
+# Status: decisions/lectures/actor_critic_ppo.md (D1–D9). Content: course/lectures/week08/actor_critic_ppo_content.md.
+# Old slide numbers are PPTX positions including hidden slides: C = 5 - Model Free Control, D = 9 - Deep PG;
+# W7 = the accepted Week 7 deck. The corridor curve (R07) and the clip sign plots (R12) are redrawn natively in course
+# notation. Time: accepted allocation 59; targets 62 (D7, delivery allowance).
+
+deck:
+  template: course/templates/lecture_template_claude.pptx
+  output: course/lectures/week08/actor_critic_ppo_ratios_claude.pptx
+  preview: output/lectures/week08/actor_critic_ppo_ratios_claude_preview.png
+  session_id: ratios
+  qa_minutes: 0
+  time_override:
+    accepted_minutes: 62
+    authority: 'actor_critic_ppo D7: 8.2 targets about 62 under the 63-minute delivery allowance (instructor: "Use your split")'
+  title: Actor–critic, GAE and PPO (session 8.2 and appendix)
+  author: Barış Akgün
+  term: Fall 2026
+
+oldC: &oldC sources/current_course/5 - Model Free Control.pptx
+oldD: &oldD sources/current_course/9 - Deep PG.pptx
+w7: &w7 course/lectures/week07/policy_gradients_claude.pptx
+
+high: &high
+  - {box: [0.6, 1.9, 1.15, 0.6], text: 'High', size: 18}
+  - {line: [1.75, 2.05, 3.0, 1.55], arrow: true, color: 'C00000', weight: 2}
+  - {line: [1.75, 2.35, 3.0, 2.85], arrow: true, color: '2F5597', weight: 2}
+  - {label: 'End', box: [3.0, 1.37, 0.7, 0.35], size: 16}
+  - {label: 'End', box: [3.0, 2.67, 0.7, 0.35], size: 16}
+  - {label: 'up, +4', box: [1.7, 1.35, 1.2, 0.32], size: 16}
+  - {label: 'down, +2', box: [1.65, 2.75, 1.3, 0.32], size: 16}
+
+slides:
+  - id: R00
+    kind: section
+    title: 8.2 — Importance ratios, PPO and entropy
+    subtitle: From estimating which actions helped to deciding how far the policy should move
+    minutes: 0
+    sources: ['section opener (as policy_gradients B00)']
+    notes: |
+      R00. Session boundary. Open on R01's question.
+
+  - id: R01
+    kind: math
+    title: Could we use our rollout again?
+    body_box: [0.8, 1.1, 11.8, 2.6]
+    size: 24
+    body:
+      - 'We collected one batch, computed an advantage for each action and took one policy step.'
+      - 'Another environment interaction costs time.'
+      - '**Question:** can we take another optimization step on these actions?'
+    blocks:
+      - box: [0.8, 4.0, 11.8, 1.4]
+        size: 24
+        items:
+          - {text: 'The saved action probability came from the collecting policy. The current policy may give that action a different probability.'}
+    reveal: ['yaml:blocks.0']
+    minutes: 2
+    sources: ['old D13 (interaction cost)', 'W7 52 (B06, faster learning)']
+    notes: |
+      R01. Retrieve Week 7's distinction between episode count and interaction cost: one gradient step per rollout wastes
+      data. Set up an exact question at one observed state before asking what carries over to an entire rollout.
+
+  - id: R02
+    kind: math
+    title: Estimate a new policy's average in High
+    drawing:
+      - *high
+    body_box: [4.3, 1.2, 8.8, 1.6]
+    size: 22
+    body:
+      - {text: 'Old policy: up with probability ½. New policy: up with probability ¾.'}
+      - {text: '**Question:** using only the old policy''s actions, estimate the new policy''s average reward.'}
+    tables:
+      - box: [0.5, 3.4, 12.3]
+        size: 18
+        row_h: 0.55
+        widths: [1.4, 1.3, 2.0, 2.1, 1.8, 2.6]
+        header: ['Action', 'Reward', 'Old probability', 'New probability', 'New / old', 'Weighted observation']
+        rows:
+          - ['Up', '4', '½', '¾', '', '']
+          - ['Down', '2', '½', '¼', '', '']
+      - box: [0.5, 3.4, 12.3]
+        size: 18
+        row_h: 0.55
+        widths: [1.4, 1.3, 2.0, 2.1, 1.8, 2.6]
+        header: ['Action', 'Reward', 'Old probability', 'New probability', 'New / old', 'Weighted observation']
+        rows:
+          - ['Up', '4', '½', '¾', '1.5', '6']
+          - ['Down', '2', '½', '¼', '0.5', '1']
+    blocks:
+      - box: [0.6, 5.3, 12.1, 1.2]
+        size: 22
+        items:
+          - {text: 'Old-sample average in expectation: ½(6) + ½(1) = **3.5**. Direct new-policy average: ¾(4) + ¼(2) = **3.5**.'}
+    reveal: ['yaml:tables.1', 'yaml:blocks.0']
+    minutes: 5
+    sources: ['W7 41 (High branch)', 'old C34, D11 (target and behavior)', 'check_actor_critic_ppo_claude.py §6']
+    notes: |
+      R02. The old unweighted mean is 3. Multiplying each old action probability by new/old converts it to the new
+      probability: Σ_a b(a)[π(a)/b(a)]f(a) = Σ_a π(a)f(a). Distinguish probabilities supplied by a policy from counts in a
+      short observed batch.
+
+  - id: R03
+    kind: math
+    title: What does reweighting cost?
+    tables:
+      - box: [0.8, 1.1, 11.7]
+        size: 20
+        row_h: 0.6
+        widths: [3.9, 2.8, 1.6, 3.4]
+        header: ['Sampling rule', 'Possible observations', 'Mean', 'Single-draw variance']
+        rows:
+          - ['Sample directly from new', '4 or 2', '3.5', '0.75']
+          - ['Sample from old and weight', '6 or 1', '3.5', '6.25']
+    blocks:
+      - box: [0.8, 3.4, 11.7, 0.9]
+        size: 22
+        items:
+          - {text: '**Question:** suppose the old policy always chose up. Which part of the new average is missing?'}
+      - box: [0.8, 4.4, 11.7, 0.9]
+        size: 22
+        items:
+          - {text: '¼ × reward for down. No down outcome appears in the batch.'}
+    reveal: ['yaml:blocks.1']
+    minutes: 5
+    sources: ['old C39 (support question)', 'old C37 (trajectory product)', 'check_actor_critic_ppo_claude.py §6']
+    notes: |
+      R03. Variance if needed: ½(6 − 3.5)² + ½(1 − 3.5)² = 6.25; direct sampling uses probabilities ¾ and ¼. A rarely
+      sampled action with a large target probability has a large ratio. If the target probability is positive and the
+      behavior probability is zero, action reweighting cannot recover that contribution from data. C37's trajectory product
+      explains in words why ratios over many decisions can amplify variability. Week 5 callback: the left Baird panel
+      (semi-gradient off-policy TD) reweighted each sample; that reweighting is today's ratio.
+
+  - id: R04
+    kind: math
+    title: Why did one-step Q-learning need no ratio?
+    body_box: [0.8, 1.1, 11.8, 1.1]
+    size: 24
+    body:
+      - {eq: 'R_{t+1}+\gamma\ \max_{a^{\prime}}\ Q(S_{t+1},a^{\prime})', size: 30}
+    blocks:
+      - box: [0.8, 2.5, 11.8, 0.9]
+        size: 22
+        items:
+          - {text: '**Question:** who supplies the first action? Who chooses the next action for the target?'}
+      - box: [0.8, 3.5, 11.8, 1.4]
+        size: 22
+        items:
+          - {text: 'We update the visited pair $(S_t,A_t)$. The environment supplies the reward and successor. The learner computes the maximum over next actions.'}
+    reveal: ['yaml:blocks.1']
+    minutes: 3
+    sources: ['old C41 (Q-learning target)', 'model_free_control D6 (question deferred from Week 4)']
+    notes: |
+      R04. Given the visited pair, the target samples the Bellman optimality backup of the current Q. Behavior still
+      determines coverage. On-policy SARSA samples its own next action, so it needs no ratio either. An off-policy
+      correction may enter when a behavior-sampled next action is used to estimate an expectation under another policy.
+
+  - id: R05
+    kind: math
+    title: A batch objective for changing action probabilities
+    body_box: [0.8, 1.0, 11.8, 2.4]
+    size: 24
+    body:
+      - {eq: '\rho_t(\boldsymbol{\theta})=\frac{\pi(A_t\mid S_t,\boldsymbol{\theta})}{\pi_{\text{old}}(A_t\mid S_t)},\qquad L(\boldsymbol{\theta})=\mathbb{E}_{\text{old}}\left[\rho_t(\boldsymbol{\theta})\hat{A}_t\right]', size: 28}
+    drawing:
+      - {label: 'candidate', box: [4.3, 0.78, 1.6, 0.35], size: 16, red: true}
+      - {label: 'saved when collecting', box: [3.95, 2.0, 2.4, 0.35], size: 16, red: true}
+    blocks:
+      - box: [0.8, 3.0, 11.8, 1.3]
+        size: 22
+        items:
+          - {text: 'One term per recorded decision, averaged. At the collecting policy every ratio is 1.'}
+          - {text: '**Question:** what does the derivative of $\rho_t$ give there?'}
+      - box: [0.8, 4.4, 11.8, 0.9]
+        size: 22
+        items:
+          - {text: 'The score of the sampled action: $\nabla\rho_t=\rho_t\nabla\ln\ \pi(A_t\mid S_t,\boldsymbol{\theta})$, and $\rho_t=1$.'}
+    reveal: ['yaml:blocks.1']
+    minutes: 3
+    sources: ['old D11, D23 (surrogate)', 'notation guide (ρ_t, L, D9)']
+    notes: |
+      R05. At the old parameters this reproduces the sampled advantage-weighted score direction. Critic error can bias it
+      even there, as 8.1 showed. Freeze advantages, rollouts and the denominator during actor optimization. The expectation
+      here is a practical per-step mean; the next graph uses expected episode return.
+
+  - id: R06
+    kind: math
+    title: Which states did the batch visit?
+    drawing:
+      - {box: [0.6, 2.2, 1.15, 0.6], text: 'Start', size: 18}
+      - {box: [3.3, 1.2, 1.15, 0.6], text: 'High', size: 18}
+      - {box: [3.3, 3.2, 1.15, 0.6], text: 'Low', size: 18}
+      - {line: [1.75, 2.35, 3.3, 1.5], arrow: true, color: 'C00000', weight: 2}
+      - {line: [1.75, 2.65, 3.3, 3.5], arrow: true, color: '2F5597', weight: 2}
+      - {label: 'up: 0.50 → 0.65', box: [1.2, 1.35, 2.0, 0.32], size: 16}
+      - {label: 'down: 0.50 → 0.35', box: [0.5, 3.35, 2.1, 0.32], size: 16}
+    body_box: [5.2, 1.2, 7.9, 2.2]
+    size: 22
+    body:
+      - {text: '**Question:** change the probability of up from 0.50 to 0.65.'}
+      - 'In a fresh batch, what fraction of episodes would visit High?'
+      - 'What fraction visited High in the batch we kept?'
+    blocks:
+      - box: [0.6, 4.4, 12.1, 0.9]
+        size: 22
+        items:
+          - {text: '65% in expectation under the new policy; 50% under the old policy.'}
+    reveal: ['yaml:blocks.0']
+    minutes: 2
+    sources: ['content R06', 'shared review CR03, R18']
+    notes: |
+      R06. The ratio changes relative action weights at each saved state. It cannot create the new state visits. In this
+      symmetric fork all states have identical old advantages +1/−1; with exact advantages, adding the old return to the
+      old-visits episode-sum surrogate reproduces the true return for every p (2 + 4p). Use the corridor to show why the
+      approximation can matter elsewhere.
+
+  - id: R07
+    kind: math
+    title: The corridor exposes update drift
+    pictures:
+      - {deck: *w7, slide: 12, shape: 'yaml:pictures.0', box: [0.5, 1.2, 4.6]}
+    drawing:
+      - {line: [6.9, 5.55, 12.6, 5.55], weight: 1.5}
+      - {line: [6.9, 1.2, 6.9, 5.55], weight: 1.5}
+      - {label: '0.1', box: [6.6, 5.6, 0.6, 0.35], size: 14}
+      - {label: '0.5', box: [9.235, 5.6, 0.6, 0.35], size: 14}
+      - {label: '0.9', box: [11.871, 5.6, 0.6, 0.35], size: 14}
+      - {label: '−10', box: [6.2, 1.82, 0.65, 0.35], size: 14}
+      - {label: '−20', box: [6.2, 3.44, 0.65, 0.35], size: 14}
+      - {label: '−30', box: [6.2, 5.05, 0.65, 0.35], size: 14}
+      - {label: 'probability of right', box: [8.4, 5.95, 2.8, 0.35], size: 16}
+      - {label: 'expected return from Start, per episode', box: [6.4, 0.8, 4.6, 0.35], size: 16, center: false}
+      - {curve: [[7.229, 5.069], [7.394, 4.465], [7.559, 4.015], [7.724, 3.669], [7.888, 3.396], [8.053, 3.176], [8.218, 2.996], [8.382, 2.848], [8.547, 2.724], [8.712, 2.621], [8.876, 2.535], [9.041, 2.463], [9.206, 2.404], [9.371, 2.356], [9.535, 2.319], [9.7, 2.292], [9.865, 2.274], [10.029, 2.265], [10.194, 2.265], [10.359, 2.276], [10.524, 2.298], [10.688, 2.332], [10.853, 2.381], [11.018, 2.447], [11.182, 2.535], [11.347, 2.65], [11.512, 2.804], [11.676, 3.01], [11.841, 3.295], [12.006, 3.704], [12.171, 4.329]], weight: 2}
+      - {line: [8.218, 2.578, 12.171, 1.802], color: 'C00000', weight: 2.5}
+      - {label: 'old-policy surrogate, on the episode-return scale', box: [7.1, 1.25, 4.2, 0.35], size: 14, red: true}
+      - {circle: [9.535, 2.319, 0.16], filled: true}
+      - {label: '(0.50, −12)', box: [9.0, 2.45, 1.2, 0.35], size: 14}
+      - {circle: [12.171, 1.802, 0.16], filled: true}
+      - {label: '−8.80 predicted', box: [11.3, 1.3, 1.6, 0.35], size: 14, red: true}
+      - {circle: [12.171, 4.329, 0.16], filled: true}
+      - {label: '−24.44 actual', box: [10.55, 4.2, 1.5, 0.35], size: 14}
+    body_box: [0.5, 3.0, 5.6, 2.4]
+    size: 20
+    body:
+      - 'Each step: reward −1. One shared probability of right in every state.'
+      - 'Old policy: probability of right 0.5. The line is what the old batch predicts.'
+      - '**Question:** the line favors 0.90. Where does the actual return go?'
+    reveal: [['draw:15:circle', 'draw:16:label', 'draw:17:circle', 'draw:18:label']]
+    footnote: 'Sutton and Barto, Example 13.1, p. 323; curve J(p) = 2(p − 2)/[p(1 − p)] redrawn.'
+    minutes: 3
+    sources: ['W7 12 (corridor, S01)', 'shared review CR03, R18', 'check_actor_critic_ppo_claude.py §10']
+    notes: |
+      R07. Students read the graph. At p = ½ the expected state visits per episode are 6, 4 and 2. To put the
+      exact-old-advantage gain on this axis, multiply the old per-step mean by 12 and add the old return −12: the line is
+      −12 + 8(p − 0.5). The exact performance difference can keep the old advantages if weighted with the new visits;
+      fixing the visits to the old ones produces this tangent, and the new policy spends longer cycling. The original
+      optimum is near p = 0.586 (−11.66). TRPO paper §2: https://arxiv.org/pdf/1502.05477
+
+  - id: R08
+    kind: math
+    title: How far did the policy move?
+    pictures:
+      - {deck: *oldD, slide: 14, shape: 'Picture 4', box: [0.6, 1.1, 6.0], crop: [0.30948, 0.0956, 0.30113, 0.24607]}
+    body_box: [7.0, 1.2, 6.0, 4.0]
+    size: 22
+    body:
+      - 'A large policy change can lower the return.'
+      - 'The next batch then comes from the policy we just chose.'
+      - '**Question:** how should we measure the size of the step?'
+    minutes: 1
+    sources: ['old D14 (ridge picture)']
+    notes: |
+      R08. Leave the question open for the original LQR picture. The point is the size of the induced change in behavior,
+      not in θ. In supervised learning the next step would correct a bad step; here the bad policy collects the next data.
+
+  - id: R09
+    kind: math
+    title: Natural gradient measures steps in policy space
+    pictures:
+      - {deck: *oldD, slide: 18, shape: 'Picture 7', box: [1.2, 1.0, 10.9]}
+    body_box: [0.8, 4.9, 11.8, 1.7]
+    size: 22
+    body:
+      - 'Vanilla gradient: steps measured in parameter coordinates.'
+      - 'Natural gradient: accounts for how strongly each coordinate changes the action distribution.'
+    footnote: 'Peters and Schaal (2008), LQR example: (a) vanilla, (b) natural policy gradient. Old Deep PG slide 18.'
+    minutes: 2
+    sources: ['old D18 Picture 7 (complete two-panel field)', 'D7']
+    notes: |
+      R09. Point to corresponding locations. A change in controller gain and a change in action spread (the controller
+      variance) can have very different effects on the policy. The Fisher metric rescales and can redirect the update. No
+      derivation or assessment (D7). Kakade (2001), A Natural Policy Gradient, defines the natural gradient with the
+      Fisher information metric averaged over the policy's state distribution.
+
+  - id: R10
+    kind: math
+    title: Measure the change at a sampled state
+    body_box: [0.8, 1.0, 11.8, 1.4]
+    size: 24
+    body:
+      - {eq: 'D_{\text{KL}}\left(\pi_{\text{old}}(\cdot\mid s)\ ‖\ \pi(\cdot\mid s,\boldsymbol{\theta})\right)=\sum_a\pi_{\text{old}}(a\mid s)\ln\frac{\pi_{\text{old}}(a\mid s)}{\pi(a\mid s,\boldsymbol{\theta})}', size: 26}
+    blocks:
+      - box: [0.8, 2.7, 11.8, 0.8]
+        size: 22
+        items:
+          - {text: '**Question:** in High, the probability of up moves from ½ to 0.60. How large is the change?'}
+      - box: [0.8, 3.6, 11.8, 1.6]
+        size: 22
+        items:
+          - {text: '½ ln(0.5/0.6) + ½ ln(0.5/0.4) = **0.0204** nats. For ½ → 0.75: **0.1438** nats.'}
+    reveal: ['yaml:blocks.1']
+    minutes: 2
+    sources: ['shared review CR04', 'notation guide (D_KL, D5)', 'check_actor_critic_ppo_claude.py §9']
+    notes: |
+      R10. The weights in the sum come from the collector. Average across sampled states to describe drift. A3's
+      approximate KL is estimated from rollout data. A larger KL means more change in the action distribution by this
+      measure. Natural logarithms. The order of the two policies is the appendix topic (K01–K03).
+
+  - id: R11
+    kind: math
+    title: TRPO sets a budget for mean policy change
+    body_box: [0.6, 1.0, 12.1, 1.2]
+    size: 22
+    body:
+      - {eq: '\max_{\boldsymbol{\theta}}\ L(\boldsymbol{\theta})\quad\text{subject}\ \text{to}\quad\mathbb{E}_{s\sim\text{old}}\left[D_{\text{KL}}\left(\pi_{\text{old}}(\cdot\mid s)\ ‖\ \pi(\cdot\mid s,\boldsymbol{\theta})\right)\right]\leq\delta', size: 24}
+    blocks:
+      - box: [0.6, 2.4, 12.1, 1.8]
+        size: 22
+        items:
+          - {text: 'Local KL cost: $D_{\text{KL}}\approx\frac{1}{2}\Delta\boldsymbol{\theta}^{\top}F\Delta\boldsymbol{\theta}$. Step along $F^{-1}\hat{g}$, scaled to the budget.'}
+          - {text: '$F$: the average outer product of the old policy''s score.'}
+      - box: [0.6, 4.4, 12.1, 1.6]
+        size: 22
+        items:
+          - {text: 'Fork, $\theta=0$: $F=\frac{1}{4}$, $\delta=0.02$. Step $\Delta\theta=\sqrt{2(0.02)/(1/4)}=0.4$'}
+          - {text: 'New probability of up **0.599**; exact KL **0.0199**.'}
+    reveal: ['yaml:blocks.0', 'yaml:blocks.1']
+    minutes: 4
+    sources: ['old D23–D24 (constrained objective, KL order replaced)', 'TRPO paper eqs. 12–14', 'D7', 'check: δ = 0.02 gives Δθ = 0.4']
+    notes: |
+      R11. State the method, skip the proof (D7: exposure, not assessed). Both scores have squared magnitude ¼ in the fork,
+      so F = ¼. The scale uses the quadratic approximation. TRPO computes the direction with conjugate gradient and uses a
+      line search on the batch to improve the surrogate while satisfying the measured mean-KL constraint (verify in the
+      arXiv version's Appendix C before stating it on a slide). In one parameter F can only rescale the step; R09's picture
+      shows a direction change with two parameters. Compare the step with PPO's clip edge on R12. Here δ denotes the KL
+      budget; δ_t in 8.1 was a TD error. The old slides wrote the KL with the new policy first; TRPO's paper puts the old
+      policy first. TRPO paper: https://arxiv.org/pdf/1502.05477
+
+  - id: R12
+    kind: math
+    title: PPO changes the incentive to move farther
+    body_box: [0.6, 0.95, 12.1, 0.55]
+    size: 22
+    body:
+      - {text: '**Clipping is a practical way to keep the new policy''s KL to the collecting policy small.**'}
+    blocks:
+      - box: [0.6, 1.5, 12.1, 1.0]
+        size: 22
+        items:
+          - {eq: 'L^{\text{CLIP}}(\boldsymbol{\theta})=\mathbb{E}_{\text{old}}\left[\min\left(\rho_t(\boldsymbol{\theta})\hat{A}_t,\ \text{clip}\left(\rho_t(\boldsymbol{\theta}),1-\epsilon,1+\epsilon\right)\hat{A}_t\right)\right]', size: 24}
+      - box: [0.6, 6.25, 12.1, 0.5]
+        size: 20
+        items:
+          - {text: 'With $\epsilon=0.2$ and old probability of up ½, the upper edge is $p=0.6$, $\theta=\ln\ 1.5\approx0.405$.'}
+    drawing:
+      - {line: [1.2, 3.0, 1.2, 5.8], weight: 1.5}
+      - {line: [1.2, 5.8, 5.6, 5.8], arrow: true, weight: 1.5}
+      - {curve: [[1.2, 5.8], [3.72, 3.88], [5.4, 3.88]], color: 'C00000', weight: 2.5}
+      - {line: [3.72, 3.88, 3.72, 5.8], color: 'BFBFBF', weight: 1.25}
+      - {circle: [3.3, 4.2, 0.16], filled: true}
+      - {label: 'Â > 0', box: [1.4, 2.75, 1.6, 0.4], size: 18, bold: true}
+      - {label: '1', box: [3.05, 5.85, 0.4, 0.35], size: 14}
+      - {label: '1 + ε', box: [3.5, 5.85, 0.8, 0.35], size: 14}
+      - {label: 'ρₜ', box: [5.45, 5.6, 0.5, 0.35], size: 16}
+      - {label: 'objective term', box: [0.3, 2.6, 1.6, 0.35], size: 14}
+      - {line: [7.4, 3.0, 7.4, 5.8], weight: 1.5}
+      - {line: [7.4, 3.2, 11.8, 3.2], arrow: true, weight: 1.5}
+      - {curve: [[7.4, 4.16], [9.08, 4.16], [11.6, 5.6]], color: 'C00000', weight: 2.5}
+      - {line: [9.08, 3.2, 9.08, 4.16], color: 'BFBFBF', weight: 1.25}
+      - {circle: [9.5, 4.4, 0.16], filled: true}
+      - {label: 'Â < 0', box: [10.0, 2.65, 1.6, 0.4], size: 18, bold: true}
+      - {label: '1 − ε', box: [8.5, 2.8, 0.8, 0.35], size: 14}
+      - {label: '1', box: [9.32, 2.8, 0.4, 0.35], size: 14}
+      - {label: 'ρₜ', box: [11.75, 2.95, 0.5, 0.35], size: 16}
+      - {label: 'objective term', box: [6.6, 5.85, 1.6, 0.35], size: 14}
+    reveal: [['draw:10:line', 'draw:11:line', 'draw:12:curve', 'draw:13:line', 'draw:14:circle', 'draw:15:label', 'draw:16:label', 'draw:17:label', 'draw:18:label', 'draw:19:label'], 'yaml:blocks.1']
+    footnote: 'Schulman et al. (2017), Proximal Policy Optimization, Fig. 1 (redrawn; dot: ρₜ = 1).'
+    minutes: 5
+    sources: ['old D29 (min/clip equation)', 'old D30 (sign plots, PPO paper Fig. 1)', 'D6', 'D9 (L^CLIP)']
+    notes: |
+      R12. D6's line opens the slide. The upper edge is close to R11's 0.4 for this example and these settings. Clipping
+      changes the surrogate and imposes no hard bound on the actual KL or probability ratio (A3 grading note). The min
+      selects the smaller signed objective. PPO §4 also tested an adaptive KL penalty; the clipped variant performed better
+      in that paper's benchmark (Table 1: clipping with ε = 0.2 scored 0.82, the best adaptive KL 0.74). Reserve the signed
+      calculations for C01. PPO paper: https://arxiv.org/pdf/1707.06347
+
+  - id: R13
+    kind: math
+    title: PPO trains on the latest collection
+    body_box: [0.6, 1.0, 12.1, 3.6]
+    size: 22
+    body:
+      - {text: '1.  Run the collecting policy. Save states, sampled actions, rewards and old action probabilities.'}
+      - {text: '2.  From the rollout, compute and save GAE advantages and critic targets.'}
+      - {text: '3.  Take several minibatch steps on this batch: recompute candidate action probabilities, optimize $L^{\text{CLIP}}$, fit the critic to the saved targets.'}
+      - {text: '4.  Collect a new batch with the updated policy.'}
+    blocks:
+      - box: [0.6, 4.7, 12.1, 0.7]
+        size: 22
+        items:
+          - {text: '**Question:** which probability changes in step 3?'}
+      - box: [0.6, 5.45, 12.1, 0.7]
+        size: 22
+        items:
+          - {text: 'The numerator. The saved probability in the denominator stays fixed.'}
+    reveal: ['yaml:blocks.1']
+    minutes: 5
+    sources: ['old D29 (algorithm footer, replaced)', 'PPO Algorithm 1']
+    notes: |
+      R13. DQN repeatedly samples a replay buffer containing data from many older policies. PPO reuses the latest collection
+      for a limited number of epochs, with ratios near 1, then discards it. Older collections can have severe state
+      mismatch, poor support and high-variance action ratios. The next exercise explains what the clip fraction actually
+      counts.
+
+  - id: C01
+    kind: math
+    title: 'Your turn: which branch wins?'
+    body_box: [0.6, 0.95, 12.1, 0.7]
+    size: 22
+    body:
+      - {text: '$\epsilon=0.2$. For each row: both products, the minimum, and the slope of that term with respect to the ratio.'}
+    tables:
+      - box: [1.0, 1.8, 11.3]
+        size: 20
+        row_h: 0.6
+        widths: [1.8, 1.4, 1.5, 2.6, 1.9, 1.6]
+        header: ['Advantage', 'Ratio', 'Raw', 'Clipped product', 'Minimum', 'Slope']
+        rows:
+          - ['+2', '1.5', '', '', '', '']
+          - ['+2', '0.5', '', '', '', '']
+          - ['−2', '0.5', '', '', '', '']
+          - ['−2', '1.5', '', '', '', '']
+      - box: [1.0, 1.8, 11.3]
+        size: 20
+        row_h: 0.6
+        widths: [1.8, 1.4, 1.5, 2.6, 1.9, 1.6]
+        header: ['Advantage', 'Ratio', 'Raw', 'Clipped product', 'Minimum', 'Slope']
+        rows:
+          - ['+2', '1.5', '3', '2.4', '2.4', '0']
+          - ['+2', '0.5', '', '', '', '']
+          - ['−2', '0.5', '', '', '', '']
+          - ['−2', '1.5', '', '', '', '']
+      - box: [1.0, 1.8, 11.3]
+        size: 20
+        row_h: 0.6
+        widths: [1.8, 1.4, 1.5, 2.6, 1.9, 1.6]
+        header: ['Advantage', 'Ratio', 'Raw', 'Clipped product', 'Minimum', 'Slope']
+        rows:
+          - ['+2', '1.5', '3', '2.4', '2.4', '0']
+          - ['+2', '0.5', '1', '1.6', '1', '+2']
+          - ['−2', '0.5', '', '', '', '']
+          - ['−2', '1.5', '', '', '', '']
+      - box: [1.0, 1.8, 11.3]
+        size: 20
+        row_h: 0.6
+        widths: [1.8, 1.4, 1.5, 2.6, 1.9, 1.6]
+        header: ['Advantage', 'Ratio', 'Raw', 'Clipped product', 'Minimum', 'Slope']
+        rows:
+          - ['+2', '1.5', '3', '2.4', '2.4', '0']
+          - ['+2', '0.5', '1', '1.6', '1', '+2']
+          - ['−2', '0.5', '−1', '−1.6', '−1.6', '0']
+          - ['−2', '1.5', '', '', '', '']
+      - box: [1.0, 1.8, 11.3]
+        size: 20
+        row_h: 0.6
+        widths: [1.8, 1.4, 1.5, 2.6, 1.9, 1.6]
+        header: ['Advantage', 'Ratio', 'Raw', 'Clipped product', 'Minimum', 'Slope']
+        rows:
+          - ['+2', '1.5', '3', '2.4', '2.4', '0']
+          - ['+2', '0.5', '1', '1.6', '1', '+2']
+          - ['−2', '0.5', '−1', '−1.6', '−1.6', '0']
+          - ['−2', '1.5', '−3', '−2.4', '−3', '−2']
+    reveal: ['yaml:tables.1', 'yaml:tables.2', 'yaml:tables.3', 'yaml:tables.4']
+    minutes: 6
+    sources: ['content C01', 'check_actor_critic_ppo_claude.py §7']
+    notes: |
+      C01. Let students finish one negative row before showing the answer. A negative advantage favors reducing that
+      action's probability. On the wrong side the term keeps its slope. If time tightens, work both negative cases, then
+      reveal their positive counterparts. Rows are revealed one at a time.
+
+  - id: C02
+    kind: math
+    title: What does clip fraction count?
+    body_box: [0.6, 1.0, 12.1, 1.0]
+    size: 22
+    body:
+      - {text: '**Question:** for a minibatch of exactly C01''s four rows, how many ratios are outside [0.8, 1.2]? How many sampled actor terms are flat?'}
+    blocks:
+      - box: [0.6, 2.2, 12.1, 0.7]
+        size: 22
+        items:
+          - {text: '**4 of 4 outside; 2 of 4 flat.**'}
+      - box: [0.6, 3.1, 12.1, 0.7]
+        size: 22
+        items:
+          - {text: '**Question:** can an action''s ratio pass 1.2?'}
+      - box: [0.6, 3.9, 12.1, 0.9]
+        size: 22
+        items:
+          - {text: 'Yes. A step can overshoot, and other terms can still move the shared policy parameters.'}
+    reveal: ['yaml:blocks.0', 'yaml:blocks.1', 'yaml:blocks.2']
+    minutes: 4
+    sources: ['A3 grading note (clip fraction)', 'shared review R21']
+    notes: |
+      C02. This is a constructed minibatch; the four rows need not represent a balanced exact-advantage fork. Distinguish the
+      derivative of a single clipped actor term from the gradient of the overall loss: entropy and shared-network value
+      gradients can also contribute. In A3, read ratio, clip fraction and approximate KL alongside return; none establishes
+      improvement by itself.
+
+  - id: EN01
+    kind: math
+    title: What happens to a rarely chosen action?
+    body_box: [0.6, 1.0, 12.1, 1.4]
+    size: 22
+    body:
+      - {text: '**Question:** the fork policy at $p=0.99$. In 100 decisions, about 99 up and 1 down. What evidence will the actor collect about down?'}
+    blocks:
+      - box: [0.6, 2.6, 12.1, 1.4]
+        size: 22
+        items:
+          - {text: 'Up score $1-p=0.01$. Down score $-p=-0.99$. Opportunities to learn about down are rare.'}
+    reveal: ['yaml:blocks.0']
+    minutes: 2
+    sources: ['shared review R19']
+    notes: |
+      EN01. A finite softmax still samples either action with positive probability. As the policy concentrates here, the
+      expected gradient 4p(1 − p) shrinks. Introduce entropy as a way to attach a value to keeping alternatives available.
+
+  - id: EN02
+    kind: math
+    title: Entropy measures the spread of the action probabilities
+    body_box: [0.6, 1.0, 12.1, 1.0]
+    size: 22
+    body:
+      - {text: '**Question:** two unchanged policies, (½, ½) and (0.9, 0.1), both give likelihood ratios of one. Which is harder to predict?'}
+    blocks:
+      - box: [0.6, 2.3, 12.1, 1.2]
+        size: 22
+        items:
+          - {eq: '\mathcal{H}(\pi(\cdot\mid s,\boldsymbol{\theta}))=-\sum_a\pi(a\mid s,\boldsymbol{\theta})\ln\ \pi(a\mid s,\boldsymbol{\theta})', size: 28}
+      - box: [0.6, 3.7, 12.1, 0.8]
+        size: 22
+        items:
+          - {text: 'Uniform binary policy: **0.693** nats. The 90/10 policy: **0.325** nats.'}
+    reveal: ['yaml:blocks.0', 'yaml:blocks.1']
+    minutes: 3
+    sources: ['notation guide (ℋ, D5)', 'check_actor_critic_ppo_claude.py §8']
+    notes: |
+      EN02. Entropy is the expected surprise under the current policy at a state. A deterministic discrete policy has zero
+      entropy. KL compares two distributions; entropy answers a question about one distribution.
+
+  - id: EN03
+    kind: math
+    title: The entropy bonus breaks a tie
+    body_box: [0.6, 1.0, 12.1, 1.1]
+    size: 22
+    body:
+      - {eq: 'L^{\text{CLIP}}(\boldsymbol{\theta})+\beta\ \mathbb{E}_{s\sim\text{old}}\left[\mathcal{H}(\pi(\cdot\mid s,\boldsymbol{\theta}))\right]', size: 28}
+    blocks:
+      - box: [0.6, 2.2, 12.1, 0.9]
+        size: 22
+        items:
+          - {text: '**Question:** Start, old probability of up ½, exact advantages +1 and −1, $\epsilon=0.2$. Which candidate does a positive entropy bonus prefer?'}
+      - box: [0.6, 5.3, 12.1, 0.7]
+        size: 22
+        items:
+          - {text: 'Both saturate the same two favorable terms. The bonus prefers **0.60**.'}
+    tables:
+      - box: [2.0, 3.25, 9.3]
+        size: 20
+        row_h: 0.6
+        widths: [3.4, 3.2, 2.7]
+        header: ['Candidate probability of up', 'Clipped actor objective', 'Entropy']
+        rows:
+          - ['0.60', '0.20', '0.673']
+          - ['0.65', '0.20', '0.647']
+    reveal: [['yaml:tables.0'], 'yaml:blocks.1']
+    minutes: 4
+    sources: ['shared review CR10, R20', 'D3', 'PPO paper §5 eq. 9']
+    notes: |
+      EN03. At 0.65 the ratios are 1.3 and 0.7; average the signed terms 1.2 and −0.8 under the balanced old policy to get
+      0.2. PPO's bonus uses current-policy entropy on saved states; the PPO paper writes its coefficient c₂. Optional
+      speaker calculation only (D3), optimizing the regularized episode return: two decisions per fork episode give
+      2 + 4p + 2βℋ(p). Its derivative in θ is (4 − 2βθ)p(1 − p), so θ* = 2/β for β > 0; at β = 1 the return optimum is
+      p ≈ 0.881. For the one fixed clipped batch plus mean entropy above, the optimum is 0.60 at β = 1. Keep the objective
+      names attached to the numbers.
+
+  - id: EN04
+    kind: math
+    title: Read the update alongside the return
+    body_box: [0.6, 1.0, 12.1, 1.4]
+    size: 22
+    body:
+      - {text: 'A3: compare two clip ranges. Inspect return, action ratios, clip fraction, approximate KL and entropy.'}
+      - {text: '**Question:** which quantity compares policies, and which measures spread within a policy?'}
+    blocks:
+      - box: [0.6, 2.7, 12.1, 0.8]
+        size: 22
+        items:
+          - {text: 'KL compares collector and candidate. Entropy measures the candidate''s action spread.'}
+      - box: [0.6, 4.3, 12.1, 0.8]
+        size: 24
+        items:
+          - {text: '**Next:** how SAC puts entropy into the return and learns from replay.'}
+    reveal: ['yaml:blocks.0']
+    minutes: 1
+    sources: ['A3 task 4', 'ppo_contrast (9.1)']
+    notes: |
+      EN04. Do not presume a particular reward-normalization or approximate-KL implementation for A3. This is the timed
+      session ending. Continue into the appendix only if time permits (D8).
+
+  - id: K01
+    kind: math
+    title: Which policy goes first?
+    appendix: true
+    body_box: [0.6, 1.0, 12.1, 0.6]
+    size: 22
+    body:
+      - {text: 'KL between the old and candidate policies in High, old probability of up ½:'}
+    tables:
+      - box: [2.0, 1.7, 9.3]
+        size: 20
+        row_h: 0.6
+        widths: [3.7, 2.8, 2.8]
+        header: ['Candidate probability of up', 'Old ‖ new', 'New ‖ old']
+        rows:
+          - ['0.60', '0.0204', '0.0201']
+          - ['0.75', '0.1438', '0.1308']
+    blocks:
+      - box: [0.6, 3.8, 12.1, 1.0]
+        size: 22
+        items:
+          - {text: 'The two directions have the same local quadratic term: $\frac{1}{2}\Delta\boldsymbol{\theta}^{\top}F\Delta\boldsymbol{\theta}$.'}
+      - box: [0.6, 4.9, 12.1, 1.2]
+        size: 20
+        items:
+          - {text: 'Kakade''s natural gradient uses the Fisher metric. TRPO''s practical KL constraint and PPO''s KL-penalty variant put the old policy first.'}
+    minutes: 0
+    sources: ['D8', 'shared review: KL direction', 'Kakade 2001 §2', 'TRPO eqs. 12–14', 'PPO §4 eq. 8']
+    notes: |
+      K01. Appendix (D8), taught only if time allows. At the old policy both values and first derivatives are zero; for
+      small smooth policy changes with shared support, the leading terms agree. Kakade defines the geometry directly with
+      F. PPO-Clip uses a probability ratio; the caption's direction refers to the penalty variant. Links: Kakade
+      https://proceedings.neurips.cc/paper/2001/file/4b86abe48d358ecf194c56c69108433e-Paper.pdf · TRPO
+      https://arxiv.org/pdf/1502.05477 · PPO §4 https://arxiv.org/pdf/1707.06347
+
+  - id: K02
+    kind: math
+    title: Whose actions supply the average?
+    appendix: true
+    body_box: [0.6, 1.0, 12.1, 1.4]
+    size: 22
+    body:
+      - {text: 'Old ‖ new: average $\ln\ \pi_{\text{old}}(a\mid s)-\ln\ \pi(a\mid s,\boldsymbol{\theta})$ over actions drawn by the collector. Its saved probabilities give the first term.'}
+    blocks:
+      - box: [0.6, 2.7, 12.1, 2.0]
+        size: 22
+        items:
+          - '**Old ‖ new** strongly penalizes dropping probability on actions the old policy used.'
+          - '**New ‖ old** strongly penalizes putting probability on actions the old policy rarely used.'
+    minutes: 0
+    sources: ['D8', 'shared review: KL direction']
+    notes: |
+      K02. Appendix. Reverse KL weights the sum by the new distribution. It can be calculated exactly by enumeration where
+      feasible, by sampling from the new distribution, or by valid importance reweighting with support. Old samples
+      directly provide the forward expectation on the slide. The finite batch log-ratio average can fluctuate.
+
+  - id: K03
+    kind: math
+    title: KL direction in distillation
+    appendix: true
+    tables:
+      - box: [0.6, 1.2, 12.1]
+        size: 20
+        row_h: 1.1
+        align_left: true
+        widths: [3.6, 8.5]
+        header: ['Setting', 'Example divergence']
+        rows:
+          - ['Policy distillation', 'Teacher ‖ student: weight discrepancies by the teacher''s action probabilities']
+          - ['On-policy language-model distillation combined with RL', 'Student ‖ teacher, a reverse-KL choice: weight discrepancies by the student''s token probabilities at a visited prefix']
+    footnote: 'Rusu et al. (2016), Policy Distillation §3.2; Agarwal et al. (2024), GKD.'
+    minutes: 0
+    sources: ['D8', 'shared review: KL direction']
+    notes: |
+      K03. Appendix. The policy generating prefixes and the direction used at each prefix are separate decisions. Rusu et
+      al. §3.2 distill a teacher distribution into the student. Agarwal et al. consider several divergences in GKD and
+      recommend reverse KL or a skewed Jensen–Shannon divergence for the RL combination. Week 13's objective and reference
+      policy are left to that deck. Links: https://arxiv.org/pdf/1511.06295 · https://arxiv.org/pdf/2306.13649

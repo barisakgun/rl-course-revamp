@@ -222,7 +222,7 @@ Teaching 1450.5 + additional administration 19 = 1469.5 of 1,527 usable minutes;
 
 **Worked activity:** Ratio support/variance example, surrogate/clipping signs, and entropy as an objective term.
 
-**Pacing:** Small-update motivation stays conceptual; no natural-gradient/TRPO proof. Instructor 2026-11-02 (model_free_control D6) keeps importance sampling out of Week 4; within the likelihood-ratio segment, pose the question why the one-step Q-learning target needs no importance ratio. No minute or scope change. Next offering (instructor 2026-11-15, see the decision log) reconsiders introducing importance-ratio corrections earlier, before the Week 5 approximation-instability material, so off-policy convergence issues can be discussed; not for Fall 2026. Confidence: medium.
+**Pacing:** Small-update motivation stays conceptual; no natural-gradient/TRPO proof. Instructor 2026-11-02 (model_free_control D6) keeps importance sampling out of Week 4; within the likelihood-ratio segment, pose the question why the one-step Q-learning target needs no importance ratio. No minute or scope change. Next offering (instructor 2026-11-15, see the decision log) reconsiders introducing importance-ratio corrections earlier, before the Week 5 approximation-instability material, so off-policy convergence issues can be discussed; not for Fall 2026. Inside the surrogate segment, natural-gradient motivation (old Deep PG LQR picture) and one TRPO slide stating how it bounds the average KL, with a one-parameter check on the fork, take about 6 minutes, exposure only, not assessed, no derivation (instructor, 2026-11-29; actor_critic_ppo D7; decision log). Segment minutes unchanged. Confidence: medium.
 
 | Exclusive teaching segment | Minutes |
 | --- | --- |
