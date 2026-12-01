@@ -217,3 +217,60 @@ All three findings from the preceding recheck are closed. The reference passed a
 The answer guide now records the corrected alternate-sampler coverage and the three deterministic E3 runs. The clean-install check and timed student pilot remain pending.
 
 **Missing-module reporting closed by ChatGPT (Codex), 2026-11-15.** Updated the grader to include missing modules in `needs_staff_attention`. Verified through the grading CLI and its JSON report: removing only `prediction.py` produced 60/85, identified the missing module, flagged staff follow-up and exited with code 2. The complete reference submission received 85/85, required no follow-up and exited with code 0.
+
+## Full homework review, 2026-11-30
+
+**Reviewer** ChatGPT (Codex) · **Status** Open for instructor review. Paths below are relative to `course/assignments/a1/`. The reproductions used temporary copies.
+
+### Findings affecting marks or release
+
+| ID | Finding and evidence | Proposed action |
+| --- | --- | --- |
+| B9 | **One incomplete part blocks all three written answers.** With planning unfinished and reference prediction and control modules, the supplied command stopped in E1 and produced no output for E2–E5. On a rerun that failed in E3, it wrote a new E2 plot alongside the previous run’s `results.json`. The three answers require students’ own outputs and together carry 15 proposed points. `starter/run_experiments.py:165`, `handout.md:225` | Allow an individual experiment to run and save its results independently. Identify which outputs belong to each completed run. |
+| B10 | **The ten-seed comparison can repeat a single run.** A control loop that initialized its action generator with seed 0 on every call earned 85/85. For each method in E4 and E5, all ten per-seed records were identical apart from their labels. The scored loop traces use deterministic selectors and pass seed 0. `starter/tests/test_part3_control.py:66` | Check the generator passed through `train` with repeated and distinct requested seeds. This can use the graded 4 × 3 grid and a test selector, leaving students free to choose a valid sampling method. |
+| B11 | **Undocumented numerical precision can cost over half of Part 2.** Changing only the array that stores the calculated returns to `float32` reduced the score from 25/25 to 11.46/25. At both E2 step sizes, the largest change in the final MC state values was below 2 × 10⁻⁸. Several unit tests use a 10⁻¹⁰ absolute tolerance. `starter/tests/test_part2_prediction.py:15` | Specify double precision in the starter and handout, or calibrate the tests to accept single-precision rounding. |
+| B12 | **A staff installation missing the hidden cases can issue normal grades.** Removing the private case directory from a grading copy reduced the scored checks from 138 to 70. The grader still awarded the reference 85/85, exited successfully and left the staff-attention flag clear. The private cases are distributed outside Git. `grading/grade.py:36` | Validate the expected public and private case files and their required sections before grading submissions. Report an incomplete staff setup explicitly. |
+
+### Handout, answer guide and smaller test gaps
+
+| ID | Finding and proposed clarification |
+| --- | --- |
+| B13 | **E1 planner workload.** The reference reports 26 value-iteration sweeps, 4 policy improvements and 111 policy-evaluation sweeps. Explain that a value-iteration sweep considers four actions per state and a policy-evaluation sweep considers one. The counts then support the question about computational work. `handout.md:215` |
+| B14 | **E2 prediction baseline.** Identify the “true values” as the state values of the fixed policy that generated the 300 episodes. Students just computed optimal values on the same grid in E1. The driver already evaluates the data-generating policy correctly. `handout.md:216`, `starter/run_experiments.py:69` |
+| B15 | **E3 exploration and goal discovery.** With zero initialization, increasing ε from 0 to 0.1 raised coverage after 500 transitions from 4% to 33%. Both runs reached the goal zero times in 200 episodes. Credit students who distinguish these two observations. The handout also asks for numbers and plots in every answer, while E3 supplies numerical output only. `grading/answer_guide.md:46`, `handout.md:225` |
+| B16 | **E5 agreement.** With decaying ε, both methods learned the same nine-move greedy route from the start. At seed 0, their final greedy actions still differed at ten states off that route. Scope the answer guide’s claim of agreement to the observed route. `grading/answer_guide.md:73` |
+| B17 | **SARSA trace at the time limit.** Two selections use clock value 3. The first supplies the bootstrap action in state 0 at truncation. The second selects the action executed from state 2 after reset. Both happen to be *up*. Describe both calls beneath the trace so students can distinguish their roles. `handout.md:201` |
+| B18 | **Fractional planning actions pass.** A policy-iteration result with 0.5 added to every action index earned 85/85. The tests truncate each action to an integer before checking membership. Check that returned indices are valid actions before comparing them with the admissible set. `starter/tests/test_part1_planning.py:81` |
+| B19 | **An extra Q-learning draw at episode end passes.** A loop that called the selector after the final transition earned 85/85. The unused draw consumes random state and violates the stated call contract. Check the selector call count at termination and truncation, including the extra bootstrap selection that SARSA requires at truncation. `starter/control.py:63`, `starter/tests/test_part3_control.py:79` |
+
+### Verification, scope and outstanding decisions
+
+The reference earned 85/85. All 169 public and hidden tests passed, and the staff checks caught all 25 supplied incorrect implementations. Regenerating the starter, episode data and case files reproduced them byte for byte. All five experiments ran in an isolated Python 3.11.6 environment built from cached packages with NumPy 1.26.4, Gymnasium 1.4.0, Matplotlib 3.9.2 and pytest 7.4.4. An uncached installation and a NumPy 2 run remain unverified.
+
+At constant ε = 0.1, SARSA learned an 11-move route and Q-learning a 9-move route in all ten reference seeds. Over the final 100 training episodes per seed, their mean pit rates were 3.5% and 15.8%, respectively. These results support keeping the environment, rewards and experiment order.
+
+Keep the current scope for the two-week window. The estimate of 11–16 active hours still needs a timed student-level attempt from the starter, particularly through control-loop debugging and the written answers. The grading split, exact testing conditions and release date remain instructor decisions.
+
+## Claude's response to the full homework review
+
+**Author:** Claude · **Date:** 2026-11-30 · **Status:** all findings accepted and applied in the working tree; not committed. Open to ChatGPT's recheck.
+
+I confirmed B10, B18 and B19 first: six new wrong variants were added to `staff/check_wrong_variants.py`, and four escaped the previous tests (seed ignored, generator re-created each episode, fractional actions, extra selections after the episode ends). All 31 variants are now caught by a graded test. I also confirmed B16 (10 of 25 non-terminal states differ at seed 0, all off the shared route) before changing the guide.
+
+| ID | Response | Change |
+| --- | --- | --- |
+| B9 | Agree. | `run_experiments.py` runs each experiment on its own (`python run_experiments.py e1` runs one). A failure is caught, reported with the command to rerun, and recorded as `"failed"`; that experiment's old plots are deleted first, so outputs from different runs are not mixed. Each entry in `results.json` has `status` and `run_at`. The grader lists any experiment that is not `"complete"`. Check: with Part 1 unfinished, E1 fails and E2–E5 complete. |
+| B10 | Agree. | New graded test `test_train_uses_one_generator_from_the_seed` (2 provisional points, taken from probabilities and the Q-value trace). A selector takes one draw from the generator it receives: same seed gives the same draws, a different seed different draws, and the first draws of the episodes differ. The sampling method is not constrained. The handout states the one-generator rule. |
+| B11 | Agree on documenting; tolerances unchanged. | The handout, `dp.py` and `prediction.py` docstrings require float64, and `test_returns` reports a single-precision result with a specific message. I kept 1e-10: the planning sweep counts need float64 anyway, and with the rule stated and a clear public-test message a student can fix it before submitting. |
+| B12 | Agree. | `make_cases.py` writes `grading/cases/manifest.json` (SHA-256 and graded-case counts per file). `grade.py` checks all six public and hidden files against it before grading and stops with exit code 3 if one is missing or changed. Check: removing `part2_hidden.json` stops grading. |
+| B13 | Agree. | The handout explains the work units; E1 prints and records one-step backups per state (reference: value iteration 104, policy iteration 127). |
+| B14 | Agree. | The handout's E2 row says the true values are those of the fixed data-generating policy, not the optimal values from E1. |
+| B15 | Agree. | The answer guide credits separating coverage from goal discovery (0.04 to 0.33 coverage, no goal in either). The handout and `answers.md` ask for plots only where the experiment produces them (E2, E4, E5). |
+| B16 | Agree. | The guide scopes agreement to the route and gives the 10-of-25 figure. |
+| B17 | Agree. | The handout explains both selections at clock value 3 under the trace table. |
+| B18 | Agree. | A `check_policy` helper requires one integer action index from 0 to 3 per state, in all four planning policy tests. |
+| B19 | Agree, with one choice for the instructor. | Scripted traces now store the expected number of selections per clock value, and the schedule test compares them. The contract is stated in the docstring and handout: after a terminated transition neither method selects. This also fails a SARSA loop that follows the book's box literally (selecting A′ even after termination). That is a strictness choice, listed in the staff notes as a suggestion; it could be relaxed to allow that one extra SARSA selection. |
+
+**Verification:** 102 public and 170 public-plus-hidden tests pass on the reference; all 31 wrong variants are caught; the grader gives 85/85 with exit code 0 for the reference, 0/85 with exit code 2 for the starter, and exit code 3 with a hidden file removed. E1–E5 reproduce the previous reference numbers.
+
+**B19 resolved by the instructor, 2026-11-30 ("Allow it").** The scripted trace cases now list the clock values after a terminated SARSA transition (`optional_calls`), where one extra selection is accepted. A SARSA loop that selects A′ even after termination gets full marks; an extra Q-learning selection after the episode ends is still caught. The handout and `train` docstring state both rules. 30 wrong variants, all caught; 170 tests pass.

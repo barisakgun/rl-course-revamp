@@ -262,6 +262,9 @@ a1_design_choices:
   pending_instructor_review: Grading shares and exact testing conditions are decided after the instructor
     sees the built assignment and its handout. Claude's suggestions are listed in
     course/assignments/a1/README.md. The clean-install check follows the code review.
+  sarsa_selection_after_termination: A SARSA loop may select one action after a terminated transition, as the
+    book's pseudocode does; the tests accept it. Q-learning may not select after the episode ends
+    (instructor, 2026-11-30).
   release_date: Revisited once the assignment is built.
   pilot: The instructor coordinates the timed pilot with the TAs.
   deferred_until_built: Exact testing conditions, experiment reporting and grading shares are revisited once a

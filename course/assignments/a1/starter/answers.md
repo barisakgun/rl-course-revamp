@@ -2,8 +2,9 @@
 
 Name and student number:
 
-Answer each question in at most four sentences. Refer to your own numbers and
-plots in `results/`; answers that do not match your own run earn no credit.
+Answer each question in at most four sentences. Refer to your own results in
+`results/` (numbers, and plots where the experiment has them); answers that do not
+match your own run earn no credit.
 
 ## 1. Prediction (E2)
 

@@ -8,6 +8,7 @@ of states and ``len(P[s])`` the number of actions.
 
 Conventions (the tests rely on them)
 ------------------------------------
+* Use NumPy's default double precision (float64) for every table.
 * A transition with ``terminated=True`` contributes its reward only: there is no
   value after termination. Terminal and wall cells have value 0.
 * Value tables start at 0.

@@ -1,13 +1,21 @@
 #!/usr/bin/env python3
 """Run the five experiments with your code (supplied; do not modify).
 
-    python run_experiments.py
+    python run_experiments.py            # all five
+    python run_experiments.py e2 e3      # only some of them
 
 Writes ``results/results.json`` and the plots in ``results/``. The whole run
 takes well under a minute on a laptop. The short answers in ``answers.md`` refer
 to these outputs.
+
+Each experiment runs on its own. If one fails, the others still run, and the
+failed one is marked "failed" in ``results.json`` with its old plots removed, so
+no output from an earlier run is mixed in. Every entry records when it was run.
 """
 import json
+import sys
+import traceback
+from datetime import datetime
 from pathlib import Path
 
 import numpy as np
@@ -53,14 +61,23 @@ def experiment_1():
     V, sweeps = dp.value_iteration(env.P, env.gamma, cfg["theta"])
     vi_policy = dp.policy_improvement(env.P, V, env.gamma)
     policy, V_pi, improvements, eval_sweeps = dp.policy_iteration(env.P, env.gamma, cfg["theta"])
+    n_actions = len(env.P[0])
+    # work in one-step backups per state: a value-iteration sweep backs up every action;
+    # a policy-evaluation sweep backs up only the policy's action; an improvement step
+    # looks at every action once
+    vi_backups = int(sweeps) * n_actions
+    pi_backups = int(eval_sweeps) + int(improvements) * n_actions
     print("E1  value iteration:", sweeps, "sweeps;  policy iteration:", improvements,
           "improvement steps,", eval_sweeps, "evaluation sweeps")
+    print(f"E1  one-step backups per state: value iteration {sweeps} x {n_actions} = {vi_backups}; "
+          f"policy iteration {eval_sweeps} + {improvements} x {n_actions} = {pi_backups}")
     print(env.format_values(V))
     print(env.format_policy(policy))
     return dict(config=cfg, gamma=env.gamma, vi_values=V.tolist(), vi_sweeps=int(sweeps),
                 vi_policy=[int(a) for a in vi_policy], pi_values=np.asarray(V_pi).tolist(),
                 pi_policy=[int(a) for a in policy], pi_improvements=int(improvements),
                 pi_evaluation_sweeps=int(eval_sweeps),
+                backups_per_state=dict(value_iteration=vi_backups, policy_iteration=pi_backups),
                 max_value_difference=float(np.max(np.abs(V - V_pi))))
 
 
@@ -162,17 +179,58 @@ def control_comparison(tag, title, epsilon_schedule):
     return out
 
 
-def main():
-    OUT.mkdir(exist_ok=True)
-    results = dict(e1=experiment_1(), e2=experiment_2(), e3=experiment_3())
-    cfg4, cfg5 = CONFIG["e4"], CONFIG["e5"]
-    results["e4"] = dict(config=cfg4, **control_comparison(
+PLOTS = {
+    "e1": [], "e2": ["e2_prediction_errors.png"], "e3": [],
+    "e4": [f"e4_{n}.png" for n in ("training_discounted_return", "training_pit_frequency", "greedy_paths")],
+    "e5": [f"e5_{n}.png" for n in ("training_discounted_return", "training_pit_frequency", "greedy_paths")],
+}
+
+
+def experiment_4():
+    cfg4 = CONFIG["e4"]
+    return dict(config=cfg4, **control_comparison(
         "e4", "E4 (constant epsilon)", Constant(cfg4["epsilon"])))
-    results["e5"] = dict(config=dict(cfg4, **cfg5), **control_comparison(
+
+
+def experiment_5():
+    cfg4, cfg5 = CONFIG["e4"], CONFIG["e5"]
+    return dict(config=dict(cfg4, **cfg5), **control_comparison(
         "e5", "E5 (decaying epsilon)", ExponentialDecay(cfg5["epsilon_start"], cfg5["epsilon_rate"])))
-    (OUT / "results.json").write_text(json.dumps(results, indent=1))
-    print("wrote", OUT / "results.json")
+
+
+EXPERIMENTS = dict(e1=experiment_1, e2=experiment_2, e3=experiment_3, e4=experiment_4, e5=experiment_5)
+
+
+def main(names):
+    unknown = [n for n in names if n not in EXPERIMENTS]
+    if unknown:
+        sys.exit(f"unknown experiment(s) {unknown}; choose from {list(EXPERIMENTS)}")
+    OUT.mkdir(exist_ok=True)
+    path = OUT / "results.json"
+    try:
+        results = json.loads(path.read_text()) if path.exists() else {}
+    except json.JSONDecodeError:
+        results = {}
+    failed = []
+    for name in names or list(EXPERIMENTS):
+        for plot in PLOTS[name]:                       # no plot from an earlier run survives
+            (OUT / plot).unlink(missing_ok=True)
+        stamp = datetime.now().isoformat(timespec="seconds")
+        try:
+            results[name] = dict(status="complete", run_at=stamp, **EXPERIMENTS[name]())
+        except Exception as error:                     # report it and go on with the others
+            failed.append(name)
+            results[name] = dict(status="failed", run_at=stamp,
+                                 error=f"{type(error).__name__}: {error}")
+            print(f"{name.upper()}  FAILED: {type(error).__name__}: {error}")
+            traceback.print_exc(limit=-3)
+        path.write_text(json.dumps(dict(sorted(results.items())), indent=1))
+    print("wrote", path)
+    if failed:
+        print(f"Failed: {failed}. Fix the code they use, then run: "
+              f"python run_experiments.py {' '.join(failed)}")
+        sys.exit(1)
 
 
 if __name__ == "__main__":
-    main()
+    main(sys.argv[1:])

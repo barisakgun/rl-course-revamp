@@ -20,7 +20,7 @@ Shared homework files (both AIs may edit; see `AGENTS.md`). Design record:
     python staff/make_cases.py             # public test cases
     python staff/make_cases.py --hidden    # hidden test cases
     (cd solution && pytest)                # reference solution passes
-    python staff/check_wrong_variants.py   # tests fail on 24 wrong implementations
+    python staff/check_wrong_variants.py   # tests fail on 30 wrong implementations
     python staff/build_starter.py          # regenerate starter/
     (cd solution && python run_experiments.py)
 
@@ -60,7 +60,7 @@ These are Claude's suggestions as built. None is accepted.
 | --- | --- | --- |
 | Part 1 tests | 25 | 9 test functions; values and lookahead weigh most |
 | Part 2 tests | 25 | 5 test functions; the three kernels weigh most |
-| Part 3 tests | 35 | 10 test functions; probabilities and the Q-value trace weigh most (5 each) |
+| Part 3 tests | 35 | 11 test functions; probabilities, targets, the schedule trace, the Q-value trace and the state-row trace weigh most (4 each) |
 | Three short answers | 15 | 5 each, by hand, from `grading/answer_guide.md` |
 | `results/` and LLM-use report | required | Presence only; no points |
 
@@ -87,6 +87,15 @@ A test function earns its points times the fraction of its graded cases that pas
   traces use a selector that is greedy in the row it is given, so the run depends on
   the table: they check that actions come from the current state's row, and that
   Q-learning selects after its update.
+- Selections are counted. Each executed action is selected once; Q-learning selects
+  nothing after the episode ends; SARSA selects one extra action for its target at a
+  time limit. After a terminated transition SARSA may make one extra selection, as
+  the book's pseudocode does (instructor, 2026-11-30); Q-learning may not.
+- One test checks that `train` creates one generator from `seed` and passes it to
+  every selection (same seed, same draws; different seed, different draws; no
+  re-seeding per episode). The student's sampling method is not constrained.
+- Policies must be integer action indices from 0 to 3. Arrays are float64; the
+  return test reports a single-precision array with a specific message.
 - The goal-reaching check is a smoke test with no points and is not run in grading.
 - Student changes to supplied files have no effect: grading copies the three student
   modules onto a clean starter. Each part runs separately with a 300-second limit; a
@@ -96,6 +105,11 @@ A test function earns its points times the fraction of its graded cases that pas
   automated penalty.
 - Scalar target cases use successors that can occur on the grid: the goal or the pit
   when the transition terminates, an ordinary cell otherwise.
+- Before grading, `grade.py` compares the public and hidden case files with
+  `grading/cases/manifest.json` (checksums and graded-case counts, written by
+  `make_cases.py`). A missing or changed file stops grading with exit code 3.
+- `results.json` records a status and time for each experiment; an experiment that is
+  missing or not "complete" is listed for follow-up.
 
 **Other open items:** release and due dates; who runs the timed pilot (instructor
 with the TAs); the clean-install check (after the code review).

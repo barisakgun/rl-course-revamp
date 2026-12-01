@@ -86,6 +86,8 @@ Two helpers print tables as grids: `env.unwrapped.format_values(V)` and `env.unw
 
 Each function has a docstring that states its inputs, outputs and conventions. Read it before you write the function.
 
+Use NumPy's default double precision (float64) for every table and array of returns, as `np.zeros(n)` gives. The tests compare numbers to 10⁻¹⁰, which is below single-precision rounding. Action indices are integers from 0 to 3.
+
 ### Part 1 — `dp.py`
 
 The supplied `policy_evaluation(P, policy, gamma, theta)` evaluates a deterministic policy and returns `(V, n_sweeps)`.
@@ -134,9 +136,11 @@ The supplied `rlhw.drivers.run_prediction` applies your kernels over the episode
 Requirements for `train` (also in its docstring):
 
 - **Schedules.** ε and α come from schedule objects with a `value(k)` method. The clock `k` counts environment transitions over all episodes, starting at 0. The action executed as transition `k` is selected with `epsilon_schedule.value(k)`. The update for transition `k` uses `alpha_schedule.value(k)`.
-- **Action selection.** Choose every action with `select_fn(Q[state], epsilon, rng)`. The tests pass their own `select_fn`.
+- **Action selection.** Choose every action with `select_fn(Q[state], epsilon, rng)`. The tests pass their own `select_fn` and count its calls.
+- **Random numbers.** Create one generator per call of `train`, `rng = np.random.default_rng(seed)`, and pass it to every selection.
 - **SARSA.** Select the next action once, before the update, use it in the target, then execute that same action.
 - **Q-learning.** Select each action from the current table: the action for transition `k` is selected after the update for transition `k − 1`. Select no action once the episode has ended.
+- **After termination.** Q-learning selects no action after a terminated transition. SARSA may select one, as in the book's pseudocode; its target does not use it.
 - **State rows.** Always select from the row of the state the agent is in: the start state after a reset, the next state afterwards.
 - **Termination.** The target is the reward alone.
 - **Time limit.** Both methods still bootstrap from the final observation. SARSA selects a next action for its target, with `epsilon_schedule.value(k + 1)`, even though it is never executed.
@@ -198,7 +202,12 @@ The scripted actions give these SARSA updates:
 | 5 | 2 | right | −0.04 | 3 | | 0.29525 | −0.12 | 0.12 | 0.04914 |
 | 6 | 3 | up | +1 | 1 | terminated | 0.26572 | 1 | −0.16 | 0.14824 |
 
-Row 2 is cut by the time limit and still bootstraps: its target uses Q(0, up), the action selected for k = 3.
+Row 2 is cut by the time limit and still bootstraps: its target uses Q(0, up).
+
+Clock value 3 is used for two selections, both with `epsilon_schedule.value(3)`:
+
+1. At the end of row 2, SARSA selects an action in state 0 for its target. It picks up, and that action is never executed.
+2. After the reset, the first action of the next episode is selected in the start state 2. It also picks up, and it is executed as row 3.
 
 ## 7. Experiments and short answers
 
@@ -210,10 +219,18 @@ python run_experiments.py
 
 It takes well under a minute and writes `results/results.json` and the plots.
 
+Each experiment runs on its own: E1 uses Part 1, E2 uses Part 2, and E3–E5 use Part 3. If one fails, the others still run. The failed one is marked `"failed"` in `results.json`, and its old plots are removed. After fixing the code, rerun only that experiment, for example:
+
+```bash
+python run_experiments.py e1
+```
+
+Every entry in `results.json` records its status and when it was run. Submit a `results/` folder in which all five are `"complete"`.
+
 | ID | Question | What is run |
 | --- | --- | --- |
-| E1 | Do the two planners agree, and how much work does each do? | Value iteration and policy iteration on `small` |
-| E2 | How do the MC and TD(0) errors evolve on the same data? | Both kernels on 300 supplied episodes, α = 0.05 and 0.2, γ = 0.9. The error is the root-mean-square difference from the true values over the 7 states the episodes visit at least 10 times; the other two non-terminal states are never visited |
+| E1 | Do the two planners agree, and how much work does each do? | Value iteration and policy iteration on `small`. Work is also reported in one-step backups per state: a value-iteration sweep backs up all four actions of each state, a policy-evaluation sweep backs up only the policy's action, and an improvement step looks at all four actions once |
+| E2 | How do the MC and TD(0) errors evolve on the same data? | Both kernels on 300 supplied episodes, α = 0.05 and 0.2, γ = 0.9. The true values are those of the fixed policy that generated the episodes, computed with the supplied policy evaluation; they are not the optimal values from E1. The error is the root-mean-square difference from them over the 7 states the episodes visit at least 10 times; the other two non-terminal states are never visited |
 | E3 | What does the initial table change? | Q-learning on `ledge` for 200 episodes, four runs: Q₀ = 0 with ε = 0; Q₀ = +1 with ε = 0; Q₀ = 0 with ε = 0.1; and Q₀ = 0 with ε = 0 under book-style rewards |
 | E4 | Which path does each method learn at constant ε? | SARSA and Q-learning on `ledge`, Q₀ = +1, ε = 0.1, α = 0.1, 1000 episodes, 10 seeds |
 | E5 | What does decaying ε change? | E4 again with ε = 0.1 × 0.9995^k |
@@ -222,7 +239,7 @@ It takes well under a minute and writes `results/results.json` and the plots.
 
 **Link to the book.** The cliff-walking example in the book (Example 6.6) and in the Week 4 lecture gives −1 on every step and −100 for the cliff, and learns from a table started at 0. The fourth E3 run puts rewards of that style on the `ledge` map: −1 on every transition, including the one that reaches the goal, and −100 for a pit. Compare it with the first run, which also starts at 0: with only negative rewards, 0 is at least as large as every action value. The `ledge` version differs from the book's in two more ways: a pit ends the episode, and γ = 0.95.
 
-Answer the three questions in `answers.md`, in at most four sentences each. Each answer must refer to your own numbers and plots.
+Answer the three questions in `answers.md`, in at most four sentences each. Each answer must refer to your own results: numbers from `results.json` or the printed lines, and the plots for the experiments that produce them (E2, E4 and E5).
 
 ## 8. LLM-use report
 

@@ -5,6 +5,9 @@ Complete the three functions marked TODO. Do not change their names or arguments
 An episode is a list of ``Transition(state, action, reward, next_state,
 terminated, truncated)``; ``reward`` is the reward that follows the action.
 The supplied ``rlhw.drivers.run_prediction`` calls your kernels over the data.
+
+Use NumPy's default double precision (float64) for every array, as ``np.zeros(n)``
+gives. The tests compare to 1e-10, which is below single-precision rounding.
 """
 import numpy as np
 

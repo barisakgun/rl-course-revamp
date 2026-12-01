@@ -63,6 +63,8 @@ def train(env, method, gamma, epsilon_schedule, alpha_schedule, q_init, n_episod
     * Q-learning selects each action from the current table: the action for
       transition ``k`` is selected after the update for transition ``k - 1``.
       It selects no action once the episode has ended.
+    * After a terminated transition, Q-learning selects no action. SARSA may select
+      one, as in the book's pseudocode; its target does not use it.
     * An episode ends when ``terminated`` or ``truncated`` is true. On
       termination the target is the reward alone. On truncation both methods
       still bootstrap from the final observation; SARSA selects a next action

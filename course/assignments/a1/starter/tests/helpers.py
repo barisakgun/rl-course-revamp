@@ -60,6 +60,15 @@ class ScriptedSelector:
         return action
 
 
+def check_policy(policy, n_states, n_actions=4):
+    """A policy must be one integer action index per state."""
+    arr = np.asarray(policy)
+    assert arr.shape == (n_states,), f"the policy must have one entry per state; got shape {arr.shape}"
+    for s, a in enumerate(arr.tolist()):
+        assert float(a) == int(a) and 0 <= int(a) < n_actions, (
+            f"state {s}: {a!r} is not an action index (an integer from 0 to {n_actions - 1})")
+
+
 def greedy_selector(q_row, epsilon, rng):
     """A stand-in for ``select_action`` that is greedy in the row it is given."""
     from rlhw import argmax_lowest

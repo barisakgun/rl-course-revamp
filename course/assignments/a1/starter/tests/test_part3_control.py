@@ -82,6 +82,18 @@ def test_trace_epsilon_schedule(case):
     executed = set(range(len(case["script"]) - 1))
     missing = sorted(executed - set(selector.calls))
     assert not missing, f"no action was selected with epsilon_schedule.value(k) for k = {missing}"
+    expected = {k: n for k, n in enumerate(case["expected_calls"]) if n}
+    optional = set(case["optional_calls"])
+    wrong = {}
+    for k in sorted(set(expected) | set(selector.calls)):
+        calls, n = selector.calls.get(k, 0), expected.get(k, 0)
+        if calls != n and not (k in optional and calls == n + 1):
+            wrong[k] = (calls, n)
+    assert not wrong, (
+        "select_fn was called the wrong number of times; (calls, expected) per clock value: "
+        f"{wrong}. Each executed action is selected once. Q-learning selects nothing once the "
+        "episode has ended. SARSA selects one action for its target when the time limit cuts an "
+        "episode; after a terminated transition it may select one action, which its target ignores.")
 
 
 @pytest.mark.parametrize("case", load_cases("part3", "traces"))
@@ -105,6 +117,42 @@ def test_trace_q_values(case):
         "Check, in this order: the target at termination (reward only) and at the time limit "
         "(still bootstraps); SARSA uses, in its target, the same next action it then executes; "
         "the step size is alpha_schedule.value(k) for transition k.")
+
+
+class DrawRecorder:
+    """Greedy in the row it is given; also takes one draw from the generator it receives."""
+
+    def __init__(self):
+        self.draws = []
+
+    def __call__(self, q_row, epsilon, rng):
+        self.draws.append(float(rng.random()))
+        return greedy_selector(q_row, epsilon, rng)
+
+
+def test_train_uses_one_generator_from_the_seed():
+    """train must create one generator from ``seed`` and pass it to every selection."""
+    from rlhw import Constant, make_env
+
+    def run(seed):
+        env = make_env("small", slip=0.0, max_episode_steps=6)
+        base = env.unwrapped
+        q0 = control.init_q(base.n_states, base.n_actions, 0.0, base.terminal_states)
+        recorder = DrawRecorder()
+        _, _, lengths = control.train(env, "q_learning", 0.9, Constant(0.1), Constant(0.5), q0, 3,
+                                      seed, select_fn=recorder)
+        return recorder.draws, lengths
+
+    a, lengths = run(3)
+    b, _ = run(3)
+    c, _ = run(4)
+    assert a == b, "the same seed must give the same random draws"
+    assert a != c, "different seeds must give different random draws: create the generator from seed"
+    starts = np.cumsum([0] + list(lengths[:-1]))
+    firsts = [a[i] for i in starts]
+    assert len(set(firsts)) == len(firsts), (
+        "the first draw of every episode is the same: create one generator per call of train, "
+        "not one per episode")
 
 
 @pytest.mark.parametrize("case", load_cases("part3", "greedy_traces"))

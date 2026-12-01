@@ -6,7 +6,7 @@ import numpy as np
 import pytest
 
 import dp
-from helpers import close, load_cases, make_case_env
+from helpers import check_policy, close, load_cases, make_case_env
 
 CASES = load_cases("part1", "planning")
 
@@ -51,6 +51,7 @@ def test_value_iteration_greedy_policy(case):
     P = model(case)
     V, _ = dp.value_iteration(P, case["gamma"], case["theta"])
     policy = dp.policy_improvement(P, V, case["gamma"])
+    check_policy(policy, len(P))
     for s in case["nonterminal"]:
         assert int(policy[s]) in case["admissible"][s], (
             f"state {s}: action {int(policy[s])} is not optimal; optimal: {case['admissible'][s]}")
@@ -60,6 +61,7 @@ def test_value_iteration_greedy_policy(case):
 def test_policy_improvement_on_fixed_table(case):
     P = model(case)
     policy = dp.policy_improvement(P, np.array(case["fixed_V"]), case["gamma"])
+    check_policy(policy, len(P))
     for s in case["nonterminal"]:
         assert int(policy[s]) == case["improve_fixed"][s], f"state {s}"
 
@@ -68,6 +70,7 @@ def test_policy_improvement_on_fixed_table(case):
 def test_policy_improvement_breaks_ties_to_lowest_index(case):
     P = model(case)
     policy = dp.policy_improvement(P, np.zeros(len(P)), case["gamma"])
+    check_policy(policy, len(P))
     for s in case["nonterminal"]:
         assert int(policy[s]) == case["improve_zero"][s], (
             f"state {s}: with V = 0 several actions tie; the lowest index must win")
@@ -76,6 +79,7 @@ def test_policy_improvement_breaks_ties_to_lowest_index(case):
 @pytest.mark.parametrize("case", CASES)
 def test_policy_iteration_result(case):
     policy, V, _, _ = dp.policy_iteration(model(case), case["gamma"], case["theta"])
+    check_policy(policy, len(model(case)))
     assert close(V, case["V_star"], atol=1e-7), "the returned V is not the optimal value table"
     for s in case["nonterminal"]:
         assert int(policy[s]) in case["admissible"][s], f"state {s}: action is not optimal"

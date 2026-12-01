@@ -15,6 +15,9 @@ DATA = Path(__file__).resolve().parent.parent / "data"
 @pytest.mark.parametrize("case", load_cases("part2", "returns"))
 def test_returns(case):
     G = prediction.returns(case["rewards"], case["gamma"])
+    assert np.asarray(G).dtype == np.float64, (
+        f"returns gave {np.asarray(G).dtype} values; use float64 (NumPy's default), since "
+        "single-precision rounding is larger than the test tolerance")
     assert close(G, case["expected"], atol=1e-10), (
         f"expected {np.round(case['expected'], 6)}, got {np.round(G, 6)}")
 

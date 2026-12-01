@@ -1,5 +1,13 @@
 # Decision Log
 
+## 2026-11-30 — A1 build: fixes from ChatGPT's full homework review
+
+- ChatGPT's review (B9–B19) and Claude's responses are in the [shared A1 review](../analysis/assignment_suggestions/a1_review.md). All findings are applied.
+- Behaviour that changed for students: experiments run independently and record their status; `train` must create one generator from `seed`; Q-learning selects no action after a terminated transition; arrays are float64 and policies are integer action indices. The handout explains E1's work units, E2's true values and the two selections at one clock value in the trace.
+- Staff side: the grader checks its case files against a manifest before grading, and lists experiments that are not complete.
+- Instructor, same day ("Allow it"): a SARSA loop may select one action after a terminated transition, as the book's pseudocode does; the selection-count test accepts it. Q-learning still may not. Recorded in `a1_design_choices.sarsa_selection_after_termination`.
+- Part 3's provisional points were redistributed within its 35. No workload, lecture-minute, mastery or grade-weight change.
+
 ## 2026-11-26 — DPG, DDPG and TD3: overview slide and appendix in 9.1
 
 - Authority: instructor ("Let's add these as appendix. We can do like we have done it for the q-learning extensions; 1 slide info + appendix for links"; placement "9.1 SAC", chosen over 8.2 when asked).
